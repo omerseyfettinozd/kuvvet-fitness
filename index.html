@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <header class="site-header">
@@ -28,7 +28,7 @@
         <span class="brand-mark">KUVVET</span>
         <span class="brand-sub">Performans &amp; Bilim</span>
       </a>
-      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">MENÜ</button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks">MENÜ</button>
       <ul class="nav-links" id="navLinks">
         <li class="nav-group"><button class="nav-gl" type="button" aria-expanded="false">Antrenman</button>
           <ul>
@@ -144,6 +144,7 @@
           <div class="filter-group" id="dayFilters">
             <span class="filter-label">Haftalık Gün:</span>
             <button class="pill-btn" data-days="all">Tümü</button>
+            <button class="pill-btn" data-days="2">2 Gün</button>
             <button class="pill-btn" data-days="3">3 Gün</button>
             <button class="pill-btn" data-days="4">4 Gün</button>
             <button class="pill-btn" data-days="5">5 Gün</button>
@@ -330,9 +331,9 @@
     <button type="button" data-search><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Ara</span></button>
   </nav>
 
-  <script src="data.js?v=2"></script>
+  <script src="data.js?v=3"></script>
   <script src="kaynaklar.js"></script>
   <script src="kas3d-liste.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

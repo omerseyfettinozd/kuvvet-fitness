@@ -154,10 +154,11 @@
     $$("#programTabs button").forEach((b) => b.addEventListener("click", () => { prog = b.dataset.id; store.set("kuvvet_prog", prog); renderProgs(); }));
     const p = K.programs.find((x) => x.id === prog), days = withCut(p.plan, cut);
     cutBox.checked = cut; cutLbl.classList.toggle("is-on", cut);
-    $("#programDetail").innerHTML = `<div class="program-detail-head"><div><span class="eyebrow">${p.days} gün / hafta · ${p.forWho}</span><h3 style="font-size: 1.55rem; margin-bottom: 8px;">${p.name}</h3><p style="color: var(--ink-secondary); max-width: 680px; font-size: 0.94rem;">${p.summary}</p><div class="program-tags"><span class="tag">${p.schedule}</span><span class="tag tag--olive">Dinlenme: ${p.rest}</span><span class="tag tag--accent">Efor: ${p.effort}</span></div></div><div class="b-export"><button class="btn btn-outline" id="copyProgramBtn" style="white-space: nowrap;">Programı Kopyala</button><button class="btn btn-primary" id="editProgramBtn" style="white-space: nowrap;">Oluşturucuda düzenle →</button></div></div>` +
+    $("#programDetail").innerHTML = `<div class="program-detail-head"><div><span class="eyebrow">${p.days} gün / hafta · ${p.forWho}</span><h3 style="font-size: 1.55rem; margin-bottom: 8px;">${p.name}</h3><p style="color: var(--ink-secondary); max-width: 680px; font-size: 0.94rem;">${p.summary}</p><div class="program-tags"><span class="tag">${p.schedule}</span><span class="tag tag--olive">Dinlenme: ${p.rest}</span><span class="tag tag--accent">Efor: ${p.effort}</span></div></div><div class="b-export"><button class="btn btn-primary" id="pdfProgramBtn" style="white-space: nowrap;">PDF indir</button><button class="btn btn-outline" id="copyProgramBtn" style="white-space: nowrap;">Programı Kopyala</button><button class="btn btn-outline" id="editProgramBtn" style="white-space: nowrap;">Oluşturucuda düzenle →</button></div></div>` +
       (p.caution ? `<div class="program-caution">${p.caution}</div>` : "") +
       (cut ? `<div class="cut-banner"><strong>Definasyon / Koruma Modu Aktif:</strong> Tüm hareketler <strong>1-2 kaliteli sete</strong> düşürüldü. Ağırlıkları, RIR 1-2 şiddetini ve haftada iki frekansı koru. Gençlerde haftalık hacmin üçte biri, kazanılan kası aylarca korudu (${refLink("bickel")}, ${refLink("spiering")}).</div>` : "") +
       daysHtml(days, "Egzersiz &amp; Teknik Not") + volHtml(days, p.level === "Yeni başlayan" || cut);
+    $("#pdfProgramBtn").addEventListener("click", (e) => exportAs("pdf", e.currentTarget, { name: p.name + (cut ? " (Definasyon)" : ""), eqText: `${p.schedule} · ${p.rest}`, days, novice: p.level === "Yeni başlayan" || cut }));
     $("#editProgramBtn").addEventListener("click", () => importProgram(p));
     $("#copyProgramBtn").addEventListener("click", (e) => copy(e.currentTarget, planText(p.name + (cut ? " (Definasyon modu)" : ""), [`Takvim: ${p.schedule}`, `Dinlenme: ${p.rest} | Efor: ${p.effort}`], days)));
   }
@@ -179,6 +180,7 @@
   function alarm() {
     try { navigator.vibrate && navigator.vibrate([250, 120, 250]); } catch { /* yok */ }
     if (!audio) return;
+    if (audio.state === "suspended") audio.resume().catch(() => {});
     [0, 0.28, 0.56].forEach((d) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.25, audio.currentTime + d); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + d + 0.22); o.connect(g).connect(audio.destination); o.start(audio.currentTime + d); o.stop(audio.currentTime + d + 0.24); });
   }
   tBtn.addEventListener("click", () => {
@@ -196,24 +198,31 @@
   $("#homeEquipGrid").innerHTML = `<label class="equip-chip selected"><input type="checkbox" checked disabled><span>Vücut Ağırlığı (Temel)</span></label>` +
     K.home.equip.map(([k, n]) => `<label class="equip-chip" data-k="${k}"><input type="checkbox" value="${k}"><span>${n}</span></label>`).join("");
   $$("#homeEquipGrid input[value]").forEach((i) => i.addEventListener("change", () => { i.checked ? eq.add(i.value) : eq.delete(i.value); store.set("kuvvet_home_eq_v1", [...eq]); renderHome(); }));
+  function homePlanData() {
+    const sp = K.home.splits[split];
+    const days = withCut(sp.plan.map((d) => ({ title: d.title, x: d.x, ex: d.s.map((k) => { const s = K.home.slots[k], o = s.opts.find((q) => q.need.every((n) => eq.has(n))); return { name: o.name, sets: s.sets, reps: o.reps, note: o.note, p: s.p, id: o.id, video: o.video }; }) })), hcut);
+    const names = ["Vücut ağırlığı", ...K.home.equip.filter(([k]) => eq.has(k)).map(([, n]) => n)];
+    const eqList = ["vucut", ...(eq.has("dumbbell") ? ["dambil"] : []), ...(eq.has("pullup") ? ["ara"] : [])];
+    return { sp, days, names, eqList, prog: { name: `Ev Programı (${sp.title})`, days: Number(split), level: split === "3" || hcut ? "Yeni başlayan" : "Orta", plan: days } };
+  }
   function renderHome() {
     $$("#homeEquipGrid input[value]").forEach((i) => { i.checked = eq.has(i.value); i.closest(".equip-chip").classList.toggle("selected", i.checked); });
     activate($("#homeSplitFilters"), ".pill-btn", split, "split");
     $("#homeCutToggle").checked = hcut; $("#homeCutLabel").classList.toggle("is-on", hcut);
-    const sp = K.home.splits[split];
-    const days = withCut(sp.plan.map((d) => ({ title: d.title, x: d.x, ex: d.s.map((k) => { const s = K.home.slots[k], o = s.opts.find((q) => q.need.every((n) => eq.has(n))); return { name: o.name, sets: s.sets, reps: o.reps, note: o.note, p: s.p, id: o.id, video: o.video }; }) })), hcut);
-    const names = ["Vücut ağırlığı", ...K.home.equip.filter(([k]) => eq.has(k)).map(([, n]) => n)];
+    const { sp, days, names, eqList, prog: homeProg } = homePlanData();
     const miss = [];
     if (!eq.has("pullup") && !eq.has("band")) miss.push("dikey sırt çekişi için barfiks barı veya direnç bandı");
     if (!eq.has("dumbbell") && !eq.has("band")) miss.push("yan omuz ve kollar için dambıl veya bant");
     if (eq.has("dumbbell") && !eq.has("bench")) miss.push("eğimli press ve göğüs destekli row için ayarlanabilir bench");
     if (!eq.has("dumbbell")) miss.push("bacakta ağırlığı artırabilmek için ayarlanabilir dambıl");
     const tip = miss.length ? `Ekipman önerisi: Programı en çok geliştirecek ek ${miss.slice(0, 2).join("; ")}.` : "Ekipman kurulumu güçlü: tüm kas grupları için yük artırılabilir hareketler var.";
-    $("#homeProgramOutput").innerHTML = `<div class="program-detail-head"><div><span class="eyebrow">Aktif ekipman: ${names.join(" + ")}</span><h3 style="font-size: 1.5rem; margin-bottom: 8px;">Kişisel Ev Programın (${sp.title})</h3><div class="program-tags"><span class="tag">${sp.schedule}</span><span class="tag tag--olive">Dinlenme: 1,5-3 dk</span><span class="tag tag--accent">Hedef: RIR 0-2 · Tam ROM</span></div></div><button class="btn btn-outline" id="copyHomeBtn" style="white-space: nowrap;">Ev Programını Kopyala →</button></div>` +
+    $("#homeProgramOutput").innerHTML = `<div class="program-detail-head"><div><span class="eyebrow">Aktif ekipman: ${names.join(" + ")}</span><h3 style="font-size: 1.5rem; margin-bottom: 8px;">Kişisel Ev Programın (${sp.title})</h3><div class="program-tags"><span class="tag">${sp.schedule}</span><span class="tag tag--olive">Dinlenme: 1,5-3 dk</span><span class="tag tag--accent">Hedef: RIR 0-2 · Tam ROM</span></div></div><div class="b-export"><button class="btn btn-primary" id="pdfHomeBtn" style="white-space: nowrap;">PDF indir</button><button class="btn btn-outline" id="copyHomeBtn" style="white-space: nowrap;">Ev Programını Kopyala</button><button class="btn btn-outline" id="logHomeBtn" style="white-space: nowrap;">Günlükte başlat →</button></div></div>` +
       `<div class="home-tip-bar">${tip} Masa, sandalye ya da sehpa gibi devrilebilecek eşyalara dayanma; zeminin kaymadığından emin ol.</div>` +
       (hcut ? `<div class="cut-banner"><strong>Ev Definasyon Modu Aktif:</strong> Tüm hareketler 1-2 sert sete çekildi. Tekrar kalitesini ve RIR 0-1 şiddetini koru. Gençlerde haftalık hacmin üçte biri, kazanılan kası aylarca korudu (${refLink("bickel")}).</div>` : "") +
       daysHtml(days, "Egzersiz &amp; Evde Uygulama Notu") + volHtml(days, split === "3" || hcut);
+    $("#pdfHomeBtn").addEventListener("click", (e) => exportAs("pdf", e.currentTarget, { name: homeProg.name + (hcut ? " · Definasyon" : ""), eqText: names.join(", "), days, novice: split === "3" || hcut }));
     $("#copyHomeBtn").addEventListener("click", (e) => copy(e.currentTarget, planText("Ev Programı, " + sp.title, [`Ekipman: ${names.join(" + ")}`, `Takvim: ${sp.schedule}`], days)));
+    $("#logHomeBtn").addEventListener("click", () => importProgram(homeProg, "gunluk", true, eqList));
   }
   $$("#homeSplitFilters .pill-btn").forEach((b) => b.addEventListener("click", () => { split = b.dataset.split; store.set("kuvvet_split", split); renderHome(); }));
   $("#homeCutToggle").addEventListener("change", (e) => { hcut = e.target.checked; store.set("kuvvet_hcut", hcut); renderHome(); });
@@ -328,7 +337,7 @@
     $("#bOut").innerHTML = `<div class="program-detail-head"><div style="flex: 1 1 320px; min-width: 0;">` +
       `<input class="b-pname" data-a="pname" value="${esc(bst.name)}" aria-label="Program adı" maxlength="40"><p style="color: var(--ink-secondary); max-width: 680px; font-size: 0.94rem;">${t.desc}</p>` +
       `<div class="program-tags"><span class="tag">${t.schedule}</span><span class="tag tag--olive">Dinlenme: bileşik 2-3 dk, izole 1,5-2 dk</span><span class="tag tag--accent">Efor: RIR 1-2, izolede RIR 0-1</span></div></div></div>` +
-      `<div class="b-toolbar"><button class="btn btn-outline" data-a="addday" ${N >= 7 ? "disabled" : ""}>+ Gün ekle</button><button class="btn btn-outline" data-a="reset">Şablona dön</button>` +
+      `<div class="b-toolbar"><button class="btn btn-primary" data-a="pdf">PDF indir</button><button class="btn btn-outline" data-a="addday" ${N >= 7 ? "disabled" : ""}>+ Gün ekle</button><button class="btn btn-outline" data-a="reset">Şablona dön</button>` +
       `<label class="cut-toggle ${bst.novice ? "is-on" : ""}"><input type="checkbox" data-a="novice" ${bst.novice ? "checked" : ""}><span>Yeni başlıyorum</span></label>` +
       `<label class="cut-toggle ${bst.cut ? "is-on" : ""}"><input type="checkbox" data-a="cut" ${bst.cut ? "checked" : ""}><span>Definasyon (1-2 set)</span></label></div>` +
       (bst.cut ? `<div class="cut-banner"><strong>Definasyon modu:</strong> Yazdığın set sayıları korunur; çıktıda, günlükte ve hacim grafiğinde 1-2 sete indirilmiş hali kullanılır. Ağırlıkları koru (${refLink("bickel")}).</div>` : "") +
@@ -418,11 +427,15 @@
   }
 
   const P2C = { press: "yatay", fly: "fly", ohp: "dikeyit", lateral: "yan", rear: "arka", vpull: "dikeycek", row: "yataycek", wrow: "yataycek", pullover: "latiz", shrug: "trap", curl: "biceps", hammer: "biceps", tri: "triceps", cgbp: "triceps", squat: "diz", ext: "quad", legcurl: "legcurl", hinge: "mentese", back: "kalca", glute: "kalca", calf: "kalf", abs: "karin", fore: "onkol" };
-  async function importProgram(p) {
-    if (!await dialog({ title: `"${p.name}" oluşturucuya aktarılsın mı?`, text: "Oluşturucudaki mevcut program değişir; istersen önce kaydet.", ok: "Aktar" })) return;
+  async function importProgram(p, goTo = "olustur", ask = true, eqList = null) {
+    if (ask && !await dialog({ title: `"${p.name}" ${goTo === "gunluk" ? "günlüğe" : "oluşturucuya"} aktarılsın mı?`, text: "Oluşturucudaki mevcut program değişir; istersen önce kaydet.", ok: "Aktar" })) return false;
     const t = BD.templates.find((q) => q.days === p.days && q.id !== "bos") || BD.templates.find((q) => q.id === "bos");
-    bst = { tpl: t.id, name: p.name, eq: bst.eq, novice: p.level === "Yeni başlayan", days: p.plan.map((d) => ({ title: d.title, ex: d.ex.map((e) => { const cat = P2C[e.p] || "karin", m = matchLib(cat, e.name); return m ? { cat, id: m.id, sets: e.sets, reps: e.reps, rir: "", rest: 0, note: e.note || "" } : { cat, id: CUSTOM, name: e.name, p: e.p, imp: true, sets: e.sets, reps: e.reps, rir: "", rest: 0, note: e.note || "" }; }) })) };
-    openRows.clear(); applyEq(); goPanel("olustur");
+    const eqUse = eqList || bst.eq;
+    const eqSet = new Set(eqUse);
+    bst = { tpl: t.id, name: p.name, eq: eqUse, novice: p.level === "Yeni başlayan", days: p.plan.map((d) => ({ title: d.title, ex: d.ex.map((e) => { const cat = P2C[e.p] || "karin", m = matchLib(cat, e.name, eqSet); return m ? { cat, id: m.id, sets: e.sets, reps: e.reps, rir: "", rest: 0, note: e.note || "" } : { cat, id: CUSTOM, name: e.name, p: e.p, imp: true, sets: e.sets, reps: e.reps, rir: "", rest: 0, note: e.note || "" }; }) })) };
+    openRows.clear(); bSave(); renderBuilder();
+    if (goTo) goPanel(goTo);
+    return true;
   }
 
   // ---------- paylaşım: dosya, bağlantı, yedek ----------
@@ -466,11 +479,15 @@
     if (line) out.push(line); return out.length ? out : [""];
   }
   // Her blok: { h, w, draw(ctx, x, y) }. Ölçüm için bir yardımcı canvas kullanılır.
-  function dayBlock(m, d) {
+  function dayBlock(m, d, isRaw) {
+    const setsOf = (x) => (isRaw ? x.sets : xSets(x));
+    const nameOf = (x) => (isRaw ? x.name : xName(x));
+    const metaOf = (x) => (isRaw ? (x.note ? [x.note] : []) : xMeta(x));
+    const minsOf = () => (isRaw ? Math.round(d.ex.reduce((s, x) => s + x.sets * 165, 0) / 60) + (d.ex.length ? 10 : 0) : dayMin(d));
     const rows = d.ex.map((x) => {
-      m.font = `700 22px ${FM}`; const sw = m.measureText(`${xSets(x)} × ${x.reps}`).width;
-      m.font = `600 21px ${FB}`; const nl = wrap(m, xName(x), CW - 60 - 22 - sw - 24);
-      m.font = `400 16px ${FB}`; const meta = xMeta(x).join("  ·  "), ml = wrap(m, meta, CW - 60);
+      m.font = `700 22px ${FM}`; const sw = m.measureText(`${setsOf(x)} × ${x.reps}`).width;
+      m.font = `600 21px ${FB}`; const nl = wrap(m, nameOf(x), CW - 60 - 22 - sw - 24);
+      m.font = `400 16px ${FB}`; const meta = metaOf(x).join("  ·  "), ml = wrap(m, meta, CW - 60);
       return { x, nl, ml: meta ? ml : [], h: 18 + nl.length * 27 + (meta ? ml.length * 22 + 4 : -6) + 14 };
     });
     const h = 64 + (rows.length ? rows.reduce((s, r) => s + r.h, 0) : 56);
@@ -478,7 +495,7 @@
       c.fillStyle = C.card; c.strokeStyle = C.line; c.lineWidth = 2; c.fillRect(X, Y, CW, h); c.strokeRect(X + 1, Y + 1, CW - 2, h - 2);
       c.fillStyle = "#EAE5DA"; c.fillRect(X + 2, Y + 2, CW - 4, 58);
       c.fillStyle = C.ink; c.font = `700 25px ${FD}`; c.textBaseline = "middle"; c.fillText(dayLabel(d), X + 22, Y + 32, CW - 180);
-      c.fillStyle = C.ink3; c.font = `500 16px ${FM}`; c.textAlign = "right"; c.fillText(`${d.ex.reduce((s, x) => s + xSets(x), 0)} SET · ~${dayMin(d)} DK`, X + CW - 22, Y + 32); c.textAlign = "left";
+      c.fillStyle = C.ink3; c.font = `500 16px ${FM}`; c.textAlign = "right"; c.fillText(`${d.ex.reduce((s, x) => s + setsOf(x), 0)} SET · ~${minsOf()} DK`, X + CW - 22, Y + 32); c.textAlign = "left";
       let y = Y + 64; c.textBaseline = "alphabetic";
       if (!rows.length) { c.fillStyle = C.ink3; c.font = `400 18px ${FB}`; c.fillText("Dinlenme günü", X + 22, y + 34); }
       rows.forEach((r, i) => {
@@ -486,15 +503,15 @@
         let yy = y + 18 + 21;
         c.fillStyle = C.acc; c.font = `600 15px ${FM}`; c.fillText(String(i + 1).padStart(2, "0"), X + 22, yy - 1);
         c.fillStyle = C.ink; c.font = `600 21px ${FB}`; r.nl.forEach((l, j) => c.fillText(l, X + 60, yy + j * 27));
-        c.font = `700 22px ${FM}`; c.textAlign = "right"; c.fillText(`${xSets(r.x)} × ${r.x.reps}`, X + CW - 22, yy); c.textAlign = "left";
+        c.font = `700 22px ${FM}`; c.textAlign = "right"; c.fillText(`${setsOf(r.x)} × ${r.x.reps}`, X + CW - 22, yy); c.textAlign = "left";
         yy += (r.nl.length - 1) * 27 + 25;
         c.fillStyle = C.ink2; c.font = `400 16px ${FB}`; r.ml.forEach((l, j) => c.fillText(l, X + 60, yy + j * 22));
         y += r.h;
       });
     } };
   }
-  function volBlock() {
-    const v = volume(bDays()), k = bst.novice ? 0.5 : 1, rows = S.muscles.map((mm) => ({ m: mm, n: v[mm.id] || 0 })), W = PW - 2 * PM, rh = 34, h = 70 + Math.ceil(rows.length / 2) * rh + 40;
+  function volBlock(daysArg, noviceArg) {
+    const v = volume(daysArg || bDays()), k = (noviceArg !== undefined ? noviceArg : bst.novice) ? 0.5 : 1, rows = S.muscles.map((mm) => ({ m: mm, n: v[mm.id] || 0 })), W = PW - 2 * PM, rh = 34, h = 70 + Math.ceil(rows.length / 2) * rh + 40;
     return { h, full: true, draw(c, X, Y) {
       c.fillStyle = C.ink3; c.font = `600 15px ${FM}`; c.fillText("KAS BAŞINA HAFTALIK SET (ANA KAS 1, YARDIMCI 0,5)", X, Y + 24);
       const half = Math.ceil(rows.length / 2), colW = (W - 40) / 2, max = 20;
@@ -511,19 +528,23 @@
       c.fillStyle = C.ink3; c.font = `400 15px ${FB}`; c.fillText("Gri alan hedef aralık. Yeşil hedefte, sarı altında, kırmızı üstünde. Hedefler yaklaşık değerdir.", X, Y + h - 8);
     } };
   }
-  function header(c, first, page, pages) {
+  function header(c, first, page, pages, plan) {
+    const pName = plan ? plan.name : bst.name;
+    const pDays = plan ? plan.days : bst.days;
+    const pSets = plan ? plan.days.reduce((s, d) => s + d.ex.reduce((a, e) => a + e.sets, 0), 0) : totalSets();
+    const pEq = plan ? plan.eqText : `Ekipman: ${eqNames().join(", ")}`;
     c.fillStyle = C.paper; c.fillRect(0, 0, c.canvas.width, c.canvas.height);
     const date = new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
     if (first) {
       c.fillStyle = C.dark; c.fillRect(0, 0, PW, 236);
       c.fillStyle = "#E87D5A"; c.font = `600 17px ${FM}`; c.fillText("KUVVET · ANTRENMAN PROGRAMI", PM, 70);
-      c.fillStyle = C.paper; c.font = `700 52px ${FD}`; c.fillText(bst.name, PM, 134, PW - 2 * PM);
+      c.fillStyle = C.paper; c.font = `700 52px ${FD}`; c.fillText(pName, PM, 134, PW - 2 * PM);
       c.fillStyle = "#B0AAA0"; c.font = `500 18px ${FM}`;
-      c.fillText(`${bst.days.length} GÜN / HAFTA  ·  ${totalSets()} SET / HAFTA  ·  ${date.toUpperCase()}`, PM, 180, PW - 2 * PM);
-      c.font = `400 17px ${FB}`; c.fillText(`Ekipman: ${eqNames().join(", ")}`, PM, 210, PW - 2 * PM);
+      c.fillText(`${pDays.length} GÜN / HAFTA  ·  ${pSets} SET / HAFTA  ·  ${date.toUpperCase()}`, PM, 180, PW - 2 * PM);
+      c.font = `400 17px ${FB}`; c.fillText(pEq, PM, 210, PW - 2 * PM);
       return 280;
     }
-    c.fillStyle = C.ink3; c.font = `600 16px ${FM}`; c.fillText(`KUVVET · ${bst.name.toUpperCase()}`, PM, 60, PW - 2 * PM - 120);
+    c.fillStyle = C.ink3; c.font = `600 16px ${FM}`; c.fillText(`KUVVET · ${pName.toUpperCase()}`, PM, 60, PW - 2 * PM - 120);
     c.fillStyle = C.line; c.fillRect(PM, 80, PW - 2 * PM, 2);
     return 112;
   }
@@ -535,8 +556,8 @@
     if (pages > 1) { c.textAlign = "right"; c.font = `600 15px ${FM}`; c.fillText(`${page} / ${pages}`, PW - PM, H - 28); c.textAlign = "left"; }
   }
   // pageH sonsuz ise tek uzun sayfa (PNG), değilse A4 sayfalar (PDF).
-  function layout(pageH) {
-    const m = document.createElement("canvas").getContext("2d"), blocks = bst.days.map((d) => dayBlock(m, d));
+  function layout(pageH, plan) {
+    const m = document.createElement("canvas").getContext("2d"), blocks = (plan ? plan.days : bst.days).map((d) => dayBlock(m, d, Boolean(plan)));
     const pages = [[]], top1 = 280, topN = 112; let col = [top1, top1], p = 0;
     const limit = () => pageH - FOOT - 10;
     blocks.forEach((b) => {
@@ -544,17 +565,17 @@
       if (col[ci] + b.h > limit()) { ci = 1 - ci; if (col[ci] + b.h > limit()) { pages.push([]); p++; col = [topN, topN]; ci = 0; } }
       pages[p].push({ b, x: PM + ci * (CW + GAP), y: col[ci] }); col[ci] += b.h + GAP;
     });
-    const vb = volBlock(); let y = Math.max(...col) + 12;
+    const vb = plan ? volBlock(plan.days, plan.novice) : volBlock(); let y = Math.max(...col) + 12;
     if (y + vb.h > limit()) { pages.push([]); p++; y = topN; }
     pages[p].push({ b: vb, x: PM, y }); y += vb.h;
     return { pages, height: pageH === Infinity ? y + FOOT + 20 : pageH };
   }
-  async function renderPages(pageH) {
+  async function renderPages(pageH, plan) {
     try { await document.fonts.ready; } catch { /* yok */ }
-    const L = layout(pageH);
+    const L = layout(pageH, plan);
     return L.pages.map((items, i) => {
       const cv = document.createElement("canvas"); cv.width = PW; cv.height = L.height; const c = cv.getContext("2d");
-      header(c, i === 0, i + 1, L.pages.length);
+      header(c, i === 0, i + 1, L.pages.length, plan);
       items.forEach((it) => it.b.draw(c, it.x, it.y));
       footer(c, L.height, i + 1, L.pages.length);
       return cv;
@@ -586,11 +607,12 @@
     push(`xref\n0 ${total}\n0000000000 65535 f \n` + offs.slice(1).map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("") + `trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
     return new Blob(parts, { type: "application/pdf" });
   }
-  async function exportAs(kind, btn) {
+  async function exportAs(kind, btn, plan) {
     const old = btn.textContent; btn.disabled = true; btn.textContent = "Hazırlanıyor…";
+    const fname = slug(plan ? plan.name : bst.name);
     try {
-      if (kind === "png") { const [cv] = await renderPages(Infinity); download(await toBlob(cv, "image/png"), `${slug(bst.name)}.png`); }
-      else download(await pdfBlob(await renderPages(PH)), `${slug(bst.name)}.pdf`);
+      if (kind === "png") { const [cv] = await renderPages(Infinity, plan); download(await toBlob(cv, "image/png"), `${fname}.png`); }
+      else download(await pdfBlob(await renderPages(PH, plan)), `${fname}.pdf`);
       btn.textContent = "İndirildi";
     } catch (err) { console.error(err); btn.textContent = "Olmadı, tekrar dene"; }
     setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 1800);
@@ -612,9 +634,8 @@
     if (a === "pick") return pickExercise(di, i);
     if (a === "png" || a === "pdf") return exportAs(a, b);
     if (a === "link") { packLink({ kuvvet: 1, program: bst }).then((u) => copy(b, u)); return; }
-    if (a === "file") return download(jsonBlob({ kuvvet: 1, program: bst }), `${slug(bst.name)}.json`);
+    if (a === "file") { download(jsonBlob({ kuvvet: 1, program: bst }), `${slug(bst.name)}.json`); toast("Dosya indirildi"); return; }
     if (a === "open") return pickFile((o) => loadProgram(o, "dosyadan"));
-    if (a === "file") toast("Dosya indirildi");
     if (a === "copy") return copy(b, planText(bst.name, [`Ekipman: ${eqNames().join(", ")}`, "Belirtilmediyse: bileşik 2-3 dk, izole 1,5-2 dk dinlenme | bileşik RIR 1-2, izole RIR 0-1"], bDays()));
     if (a === "more") { const k = `${di}-${i}`; openRows.has(k) ? openRows.delete(k) : openRows.add(k); renderBuilder(); const f = $(`#bOut [data-a="${openRows.has(k) ? "rir" : "more"}"][data-d="${di}"][data-i="${i}"]`); return f && f.focus(); }
     const snap = JSON.stringify(bst), undo = (msg) => toast(msg, () => { bst = JSON.parse(snap); openRows.clear(); bSave(); renderBuilder(); });
@@ -625,7 +646,7 @@
       if (at >= 0) saved[at] = { name, data }; else saved.unshift({ name, data });
       saved = saved.slice(0, 12); store.set("kuvvet_builder_saved", saved); toast(`"${name}" kaydedildi`);
     }
-    else if (a === "load") { openRows.clear(); bst = bFix(JSON.parse(JSON.stringify(saved[i].data))); undo(`"${saved[i].name}" yüklendi`); }
+    else if (a === "load") { const loaded = bFix(JSON.parse(JSON.stringify(saved[i].data))); if (!loaded) return toast("Program okunamadı"); openRows.clear(); bst = loaded; undo(`"${saved[i].name}" yüklendi`); }
     else if (a === "unsave") { const [gone] = saved.splice(i, 1); store.set("kuvvet_builder_saved", saved); toast(`"${gone.name}" kaydı silindi`, () => { saved.splice(i, 0, gone); store.set("kuvvet_builder_saved", saved); renderBuilder(); }); }
     else if (a === "addday") bst.days.push({ title: `${N_DAY()}. gün`, ex: [] });
     else if (a === "dupday") { bst.days.splice(di + 1, 0, { title: `${d.title} (kopya)`.slice(0, 30), ex: JSON.parse(JSON.stringify(d.ex)) }); openRows.clear(); }
@@ -636,7 +657,7 @@
       const n = avail(x.cat).find((o) => !bad.has(o.id));
       if (!n) { alertBox("Uygun alternatif yok", "Bu kategoride seçili ekipmanla ağrılı bölgeyi zorlamayan bir hareket yok. Kategoriyi değiştirmeyi ya da hareketi çıkarmayı düşün."); return; }
       undo(`${xName(x)} yerine ${n.name}`);
-      x.id = n.id; x.reps = n.reps; delete x.name;
+      x.id = n.id; x.reps = n.reps; delete x.name; delete x.p; delete x.imp;
     }
     else if (a === "plus") d.ex[i].sets = Math.min(10, d.ex[i].sets + 1);
     else if (a === "minus") d.ex[i].sets = Math.max(1, d.ex[i].sets - 1);
@@ -676,7 +697,7 @@
   let wlog = (store.get(LOGK, []) || []).filter((s) => s && Array.isArray(s.ex)), draft = store.get(DRAFTK, null), deload = store.get(DELK, { last: null }) || { last: null };
   let wTab = "bugun", wChart = "", wMeas = "weight", restEnd = 0, restTick = 0;
   const MEASK = "kuvvet_meas_v1"; let meas = (store.get(MEASK, []) || []).filter((m) => m && m.date);
-  const DAY = 864e5, today = () => new Date().toISOString().slice(0, 10);
+  const DAY = 864e5, today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const fmtDate = (iso) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
   const range = (r) => { const m = String(r).match(/(\d+)\s*[-–]\s*(\d+)/); if (m) return [Number(m[1]), Number(m[2])]; const n = parseInt(r, 10); return Number.isFinite(n) ? [n, n] : [8, 12]; };
   const r25 = (kg) => Math.round(kg / 2.5) * 2.5;
@@ -755,8 +776,14 @@
       : ds.due ? `<div class="program-caution"><strong>Deload zamanı olabilir.</strong> ${ds.weeks >= 6 ? `Son hafif haftadan bu yana ${ds.weeks} hafta geçti. ` : ""}${ds.stalled.length ? `Son 3 seansta ilerlemeyen hareketler: ${ds.stalled.map(esc).join(", ")}. ` : ""}Bir hafta setleri yarıya indirip hafif çalışmak yorgunluğu atmaya yardım edebilir (${refLink("bell23")}, uzman görüş birliği). <button class="b-link" data-w="deload">Bu hafta deload yapıyorum</button></div>` : "");
     let body = "";
     if (wTab === "bugun" && !draft) {
-      body = bst.days.some((d) => d.ex.length) ? `<p class="w-lead">Program: <strong>${esc(bst.name)}</strong> (oluşturucudaki programın). Hangi günü yapıyorsun?</p><div class="w-days">${bst.days.map((d, i) => `<button class="prog-card-btn${String(d.wd) === String((new Date().getDay() + 6) % 7) ? " active" : ""}" data-w="start" data-i="${i}" ${d.ex.length ? "" : "disabled"}><span class="prog-card-meta">${d.ex.length} HAREKET · ~${dayMin(d)} DK</span><span class="prog-card-title">${esc(dayLabel(d))}</span></button>`).join("")}</div>`
-        : `<div class="w-empty"><p>Günlük, oluşturucudaki programının günlerini kullanır. Önce bir program kur.</p><a class="btn btn-primary" href="#olustur">Programını kur →</a></div>`;
+      const { prog: hp } = homePlanData();
+      const progOpts = `<option value="cur" selected>Aktif: ${esc(bst.name)}</option>` +
+        (saved.length ? `<optgroup label="Kayıtlı programların">${saved.map((p, i) => `<option value="saved:${i}">${esc(p.name)}</option>`).join("")}</optgroup>` : "") +
+        `<optgroup label="Ev programı (aktif ekipman)"><option value="home">${esc(hp.name)}</option></optgroup>` +
+        `<optgroup label="Hazır programlar">${K.programs.map((p) => `<option value="prog:${p.id}">${esc(p.name)} (${p.days} gün)</option>`).join("")}</optgroup>`;
+      const picker = `<div class="w-progpick"><label>Program seç <select data-w="progpick" aria-label="Günlük için program seç">${progOpts}</select></label><button class="btn btn-outline" data-w="pdf" ${bst.days.some((d) => d.ex.length) ? "" : "disabled"}>PDF indir</button></div>`;
+      body = picker + (bst.days.some((d) => d.ex.length) ? `<p class="w-lead">Program: <strong>${esc(bst.name)}</strong>. Hangi günü yapıyorsun?</p><div class="w-days">${bst.days.map((d, i) => `<button class="prog-card-btn${String(d.wd) === String((new Date().getDay() + 6) % 7) ? " active" : ""}" data-w="start" data-i="${i}" ${d.ex.length ? "" : "disabled"}><span class="prog-card-meta">${d.ex.length} HAREKET · ~${dayMin(d)} DK</span><span class="prog-card-title">${esc(dayLabel(d))}</span></button>`).join("")}</div>`
+        : `<div class="w-empty"><p>Yukarıdan hazır ya da ev programlarından birini seç veya oluşturucudan kendi programını kur.</p><a class="btn btn-primary" href="#olustur">Programını kur →</a></div>`);
       body += `<div class="cut-banner info"><strong>Nasıl ilerlerim?</strong> Bir harekette tüm setlerde aralığın üst ucuna ulaşınca ağırlığı artır: squat ve deadlift türü hareketlerde ~5 kg, diğer bileşiklerde ~2,5 kg, izolede bir kademe. Tekrarın aralığın altına iner, haftalar içinde yeniden yukarı çıkarsın. Günlük bu öneriyi her harekette kendisi hesaplar. <em>Uygulama önerisi; yükü artırmanın gerekliliği güçlü, artış adımı ise kurala dayalı.</em></div>`;
     } else if (wTab === "bugun") {
       const doneN = draft.ex.reduce((s, e) => s + e.sets.filter((q) => q.done).length, 0), all = draft.ex.reduce((s, e) => s + e.sets.length, 0);
@@ -814,7 +841,8 @@
       if (Array.isArray(o.saved)) { const names = new Set(saved.map((p) => p.name)); saved = [...saved, ...o.saved.filter((p) => p && p.data && !names.has(p.name) && bFix(p.data))].slice(0, 12); store.set("kuvvet_builder_saved", saved); }
       renderBuilder(); renderW(); toast("Yedek yüklendi");
     });
-    if (w === "rest30") { restEnd += 30000; return paintRest(); }
+    if (w === "pdf") return exportAs("pdf", b);
+    if (w === "rest30") { restEnd = (restEnd > Date.now() ? restEnd : Date.now()) + 30000; return paintRest(); }
     if (w === "reststop") return stopRest();
     if (w === "delsess") { const prev = wlog; wlog = wlog.filter((s) => String(s.id) !== b.dataset.id); store.set(LOGK, wlog); renderW(); return toast("Antrenman kaydı silindi", () => { wlog = prev; store.set(LOGK, wlog); renderW(); }); }
     if (w === "done") { const q = e.sets[b.dataset.s]; q.done = !q.done; if (q.done && !q.reps) q.reps = String(range(e.reps)[0]); store.set(DRAFTK, draft); renderW(); if (q.done) startRest(e.rest); return; }
@@ -825,6 +853,13 @@
   wBox.addEventListener("change", (ev) => {
     const el = ev.target, w = el.dataset.w;
     if (w === "chart") { wChart = el.value; return renderW(); }
+    if (w === "progpick") {
+      const v = el.value, prev = JSON.stringify(bst);
+      if (v === "home") { const { prog: hp, eqList } = homePlanData(); importProgram(hp, "", false, eqList); toast(`"${hp.name}" günlüğe yüklendi`, () => { bst = JSON.parse(prev); bSave(); renderBuilder(); renderW(); }); }
+      else if (v.startsWith("saved:")) { const sp = saved[Number(v.slice(6))]; const loaded = sp && bFix(JSON.parse(JSON.stringify(sp.data))); if (loaded) { bst = loaded; openRows.clear(); bSave(); renderBuilder(); renderW(); toast(`"${sp.name}" günlüğe yüklendi`, () => { bst = JSON.parse(prev); bSave(); renderBuilder(); renderW(); }); } }
+      else if (v.startsWith("prog:")) { const pr = K.programs.find((p) => p.id === v.slice(5)); if (pr) { importProgram(pr, "", false); toast(`"${pr.name}" günlüğe yüklendi`, () => { bst = JSON.parse(prev); bSave(); renderBuilder(); renderW(); }); } }
+      return;
+    }
     if (!draft || (w !== "kg" && w !== "reps")) return;
     const e = draft.ex[el.dataset.e], si = Number(el.dataset.s); e.sets[si][w] = el.value.trim();
     // İlk setin ağırlığı değişince boş sonraki setlere de yaz.
@@ -888,7 +923,7 @@
     if (s === "finish") { return finish().then(() => { if (!draft) { const el = $("#salon"); if (el) el.remove(); document.documentElement.classList.remove("salon-on"); keepAwake(false); } }); }
     if (s === "prev") sIdx = Math.max(0, sIdx - 1);
     else if (s === "next") sIdx = Math.min(draft.ex.length - 1, sIdx + 1);
-    else if (s === "rest30") { restEnd += 30000; return paintRest(); }
+    else if (s === "rest30") { restEnd = (restEnd > Date.now() ? restEnd : Date.now()) + 30000; return paintRest(); }
     else if (s === "reststop") return stopRest();
     else if (s === "kg+" || s === "kg-") { const v = Math.max(0, numIn(q.kg) + (s === "kg+" ? 1 : -1) * stepKg(e.cat)); q.kg = String(v).replace(".", ","); if (si === 0) e.sets.forEach((o, i) => { if (i && !o.done) o.kg = q.kg; }); }
     else if (s === "r+" || s === "r-") { q.reps = String(Math.max(0, (numIn(q.reps) || (s === "r+" ? range(e.reps)[0] - 1 : 1)) + (s === "r+" ? 1 : -1))); }
@@ -912,7 +947,7 @@
     const el = ev.target; if (ev.key !== "Enter" || !(el.matches && el.matches('#salon input[data-s="reps"], #wOut input[data-w="reps"]'))) return;
     ev.preventDefault(); el.dispatchEvent(new Event("change", { bubbles: true }));
     const btn = el.closest("#salon") ? $(`#salon [data-s="done"][data-i="${el.dataset.i}"]`) : $(`#wOut [data-w="done"][data-e="${el.dataset.e}"][data-s="${el.dataset.s}"]`);
-    setTimeout(() => btn && !btn.getAttribute("aria-pressed").includes("true") && btn.click(), 10);
+    setTimeout(() => btn && !(btn.getAttribute("aria-pressed") || "").includes("true") && btn.click(), 10);
   });
   // Kaydırarak hareket değiştir.
   let swX = null;
@@ -964,7 +999,7 @@
     const days = new Set(wlog.map((s) => s.date)), now = new Date(today()), dow = (now.getDay() + 6) % 7, start = new Date(now - (dow + 7 * 11) * DAY);
     let cells = ""; for (let w = 0; w < 12; w++) for (let d = 0; d < 7; d++) { const t = new Date(+start + (w * 7 + d) * DAY), iso = t.toISOString().slice(0, 10), fut = t > now; cells += `<i class="${days.has(iso) ? "on" : ""}${fut ? " fut" : ""}" style="grid-column:${w + 1};grid-row:${d + 1}" title="${fmtDate(iso)}${days.has(iso) ? ": antrenman" : ""}"></i>`; }
     const wk = wlog.filter((s) => new Date(s.date) >= new Date(now - dow * DAY)).length;
-    let streak = 0; for (let w = 0; ; w++) { const a = new Date(now - (dow + 7 * w) * DAY), b = new Date(+a + 7 * DAY); if (wlog.some((s) => new Date(s.date) >= a && new Date(s.date) < b)) streak++; else if (w > 0 || streak) break; else break; }
+    let streak = 0; for (let w = 0; ; w++) { const a = new Date(now - (dow + 7 * w) * DAY), b = new Date(+a + 7 * DAY); if (wlog.some((s) => new Date(s.date) >= a && new Date(s.date) < b)) streak++; else if (w === 0 && streak === 0) continue; else break; }
     return `<div class="cal"><div class="cal-grid" aria-label="Son 12 hafta">${cells}</div><div class="cal-txt"><strong>${wk}</strong> antrenman bu hafta<br><strong>${streak}</strong> hafta üst üste</div></div>`;
   }
   function prTable() {
@@ -1010,7 +1045,7 @@
         const bf = 495 / den - 450;
         if (!(bf >= (male ? 3 : 10) && bf <= 60)) return `<div class="cut-banner">Bu ölçülerle formül anlamlı sonuç vermiyor. Boy, bel ve boyun değerlerini kontrol et.</div>`;
         lastMeas = { weight: f.weight, waist: f.waist, bf: Math.round(bf * 10) / 10 };
-        const lbm = f.weight * (1 - bf / 100), hM = f.height / 100, w = f.waist / f.height, ffmi = lbm / (hM * hM) + 6.3 * (1.8 - hM), tdee = (370 + 21.6 * lbm) * Number(f.act);
+        const lbm = f.weight * (1 - bf / 100), hM = f.height / 100, w = Math.round((f.waist / f.height) * 100) / 100, ffmi = lbm / (hM * hM) + 6.3 * (1.8 - hM), tdee = (370 + 21.6 * lbm) * Number(f.act);
         const band = w < 0.4 ? "Düşük" : w < 0.5 ? "Sağlıklı (< 0.50)" : w < 0.6 ? "Artmış risk (0.50-0.59)" : "Yüksek risk (≥ 0.60)";
         const [a, b] = male ? [12, 20] : [20, 28], floor = male ? 1500 : 1200;
         let cutLink = false, cal = tdee, plan = "Vücut Rekompozisyonu (Bakım)", why = "Bakım kalorisi, yeterli protein ve düzenli ağırlık artışı bu aralık için iyi bir başlangıç.";
@@ -1027,14 +1062,15 @@
         const b = $("[data-cutlink]", box); if (b) b.addEventListener("click", () => { bst.cut = true; bSave(); renderBuilder(); goPanel("olustur"); toast("Oluşturucuda definasyon modu açıldı"); });
         const s = $("[data-savemeas]", box); if (s) s.addEventListener("click", () => { const m = { date: today(), ...lastMeas }, prev = meas.slice(); meas = meas.filter((x) => x.date !== m.date).concat(m).sort((x, y) => (x.date < y.date ? -1 : 1)); store.set(MEASK, meas); renderW(); toast("Ölçüm günlüğe kaydedildi", () => { meas = prev; store.set(MEASK, meas); renderW(); }); });
       } },
-    rm: { name: "02 · 1RM & Bar Yükleme", title: "Çalışma Setinden 1RM Hesapla", fields: [N("rmW", "Kaldırılan ağırlık (kg)", 90, 2, 500), N("rmR", "Yapılan tekrar (1-15)", 6, 1, 15), { id: "rmRir", label: "Cepte kalan tekrar (RIR)", full: true, def: "1", opts: [["0", "RIR 0 (tam tükeniş / RPE 10)"], ["1", "RIR 1 (1 tekrar daha çıkardı / RPE 9)"], ["2", "RIR 2 (RPE 8)"], ["3", "RIR 3 (RPE 7)"]] }, { id: "rmBar", label: "Bar ağırlığı", full: true, def: "20", opts: [["20", "20 kg (olimpik)"], ["15", "15 kg (kadın olimpik)"], ["10", "10 kg (kısa bar)"]] }],
-      hint: "Epley ve Brzycki formüllerinin ortalaması. Tekrar ile RIR toplamı 10'u geçince tahmin güvenilirliği düşer. Tablodaki bir ağırlığa tıkla, bar yüklensin.",
+    rm: { name: "02 · 1RM & Bar Yükleme", title: "Çalışma Setinden 1RM Hesapla", fields: [N("rmW", "Ağırlık (kg)", 90, 2, 500), N("rmR", "Yapılan tekrar (1-15)", 6, 1, 15), { id: "rmMode", label: "Girilen ağırlık türü", full: true, def: "total", opts: [["total", "Toplam ağırlık (bar + plakalar)"], ["plates", "Yalnızca plakalar (bar ağırlığı üstüne eklenir)"]] }, { id: "rmRir", label: "Cepte kalan tekrar (RIR)", full: true, def: "1", opts: [["0", "RIR 0 (tam tükeniş / RPE 10)"], ["1", "RIR 1 (1 tekrar daha çıkardı / RPE 9)"], ["2", "RIR 2 (RPE 8)"], ["3", "RIR 3 (RPE 7)"]] }, { id: "rmBar", label: "Bar ağırlığı", full: true, def: "20", opts: [["20", "20 kg (olimpik)"], ["15", "15 kg (kadın olimpik)"], ["10", "10 kg (kısa bar)"], ["0", "0 kg (dambıl / makine)"]] }],
+      hint: "Epley ve Brzycki formüllerinin ortalaması. Plaka ağırlığını tek başına giriyorsan 'Yalnızca plakalar'ı seç; bar ağırlığı otomatik eklenir. Tablodaki bir ağırlığa tıkla, bar yüklensin.",
       run(f) {
-        const r = Math.round(f.rmR) + Number(f.rmRir), bar = Number(f.rmBar), ep = r === 1 ? f.rmW : f.rmW * (1 + r / 30), bz = r === 1 ? f.rmW : (f.rmW * 36) / (37 - r), m = (ep + bz) / 2;
+        const r = Math.round(f.rmR) + Number(f.rmRir), bar = Number(f.rmBar), wEff = f.rmMode === "plates" ? f.rmW + bar : f.rmW;
+        const ep = r === 1 ? wEff : wEff * (1 + r / 30), bz = r === 1 ? wEff : (wEff * 36) / (37 - r), m = (ep + bz) / 2;
         const shown = Math.max(bar, barKg || Math.round((m * 0.8) / 2.5) * 2.5);
-        const rows = [[95, "2 tekrar", "Pik kuvvet"], [90, "3-4 tekrar", "Ağır bileşik"], [85, "5-6 tekrar", "Kuvvet + hipertrofi"], [80, "7-8 tekrar", "Ana hipertrofi bloğu"], [75, "9-10 tekrar", "Orta tekrar"], [70, "11-12 tekrar", "İzole / makine"]].map(([p, t, n]) => { const kg = Math.round((m * p) / 100 / 2.5) * 2.5; return row([`<strong class="mono">%${p}</strong>`, `<button type="button" data-kg="${kg}" aria-label="${tr(kg)} kg barı yükle">${tr(kg)} kg</button>`, t, `<span style="color: var(--ink-secondary);">${n}</span>`], kg === shown); });
-        return `<h3 style="font-size: 1.2rem; margin-bottom: 16px;">Tahmini 1RM ve Çalışma Ağırlıkları</h3><div class="result-grid">${stat("Tahmini 1RM (ortalama)", `${tr(m)} kg`)}${stat("Epley / Brzycki", `${tr(ep)} / ${tr(bz)} kg`)}</div>` + (r > 10 ? `<div class="cut-banner">Tekrar + RIR toplamı 10'u geçti; daha ağır bir setle tahmin daha güvenilir olur.</div>` : "") +
-          `<div class="barbox">${barSvg(shown, bar)}</div><p class="bar-caption"><strong class="mono">${tr(shown)} kg</strong> · ${sideText(shown, bar)}</p>` + table(["Yüzde", "Yük (bara yükle)", "Hedef tekrar", "Kullanım"], rows);
+        const rows = [[95, "2 tekrar", "Pik kuvvet"], [90, "3-4 tekrar", "Ağır bileşik"], [85, "5-6 tekrar", "Kuvvet + hipertrofi"], [80, "7-8 tekrar", "Ana hipertrofi bloğu"], [75, "9-10 tekrar", "Orta tekrar"], [70, "11-12 tekrar", "İzole / makine"]].map(([p, t, n]) => { const kg = Math.max(bar, Math.round((m * p) / 100 / 2.5) * 2.5); return row([`<strong class="mono">%${p}</strong>`, `<button type="button" data-kg="${kg}" aria-label="${tr(kg)} kg barı yükle">${tr(kg)} kg</button>`, t, `<span style="color: var(--ink-secondary);">${n}</span>`], kg === shown); });
+        return `<h3 style="font-size: 1.2rem; margin-bottom: 16px;">Tahmini 1RM ve Çalışma Ağırlıkları</h3><div class="result-grid">${stat("Tahmini 1RM (ortalama)", `${tr(m)} kg`, f.rmMode === "plates" && bar > 0 ? `${tr(f.rmW)} kg plaka + ${bar} kg bar` : "")}${stat("Epley / Brzycki", `${tr(ep)} / ${tr(bz)} kg`)}</div>` + (r > 10 ? `<div class="cut-banner">Tekrar + RIR toplamı 10'u geçti; daha ağır bir setle tahmin daha güvenilir olur.</div>` : "") +
+          (bar > 0 ? `<div class="barbox">${barSvg(shown, bar)}</div><p class="bar-caption"><strong class="mono">${tr(shown)} kg</strong> · ${sideText(shown, bar)}</p>` : "") + table(["Yüzde", bar > 0 ? "Yük (bara yükle)" : "Çalışma yükü", "Hedef tekrar", "Kullanım"], rows);
       },
       after(box) { $$("[data-kg]", box).forEach((b) => b.addEventListener("click", () => { barKg = Number(b.dataset.kg); renderLab(false); const n = $(`#lab [data-kg="${barKg}"]`); n && n.focus(); })); } },
     dots: { name: "03 · Kuvvet Seviyesi & DOTS", title: "Temel Kaldırışların (1RM veya Tahmini)", fields: [Object.assign({}, SEX, { id: "dSex" }), N("dBw", "Vücut ağırlığı (kg)", 80, 40, 210), N("dSq", "Squat 1RM (kg)", 130, 0, 500), N("dBp", "Bench press 1RM (kg)", 100, 0, 400), N("dDl", "Deadlift 1RM (kg)", 160, 0, 500), N("dOh", "Overhead press 1RM (kg)", 65, 0, 250)],
@@ -1047,7 +1083,7 @@
         const L = ["Yeni başlayan", "Başlangıç+", "Orta", "İleri", "Elit"], P = [18, 34, 55, 78, 100];
         return `<h3 style="font-size: 1.2rem; margin-bottom: 16px;">DOTS ve Göreceli Kuvvet Profili</h3><div class="result-grid">${stat("DOTS skoru", tr(d), tier + " (yaklaşık)")}${stat("SBD toplam", `${tr(tot, 1)} kg`, `${tr(tot / f.dBw, 2)}× vücut ağırlığı`)}</div>` +
           rangeBar(Math.min(d, 549), [[0, 200, "Başlangıç", "low"], [200, 270, "Gelişen", "mid"], [270, 350, "Orta", "ok"], [350, 420, "İleri", "ok"], [420, 550, "Elit", "high"]], () => `DOTS ${tr(d)}`, "seviye sınırları yaklaşık") +
-          T.map(([n, v, t]) => { const k = t.filter((q) => v / f.dBw >= q).length; return `<div class="strength-row"><div class="strength-row-head"><strong>${n}</strong><span class="mono">${tr(v / f.dBw, 2)}× BW · ${L[k]}${k < 4 ? ` · ${L[k + 1]}: ${tr(Math.ceil((t[k] * f.dBw) / 2.5) * 2.5)} kg` : ""}</span></div><div class="strength-bar-track"><div class="strength-bar-fill ${k >= 3 ? "strength-bar-fill--olive" : ""}" style="width: ${P[k]}%;"></div></div></div>`; }).join("");
+          T.map(([n, v, t]) => { const k = t.filter((q) => v / f.dBw >= q).length; const pct = v > 0 ? P[k] : 0; const lbl = v > 0 ? L[k] : "Girilmedi"; return `<div class="strength-row"><div class="strength-row-head"><strong>${n}</strong><span class="mono">${tr(v / f.dBw, 2)}× BW · ${lbl}${k < 4 ? ` · ${L[k + 1]}: ${tr(Math.ceil((t[k] * f.dBw) / 2.5) * 2.5)} kg` : ""}</span></div><div class="strength-bar-track"><div class="strength-bar-fill ${k >= 3 ? "strength-bar-fill--olive" : ""}" style="width: ${pct}%;"></div></div></div>`; }).join("");
       } },
     nabiz: { name: "04 · Karvonen Nabız Bölgeleri", title: "Karvonen (HRR) Nabız Profilin", fields: [N("age", "Yaş", 27, 15, 90), N("rhr", "Dinlenik nabız (BPM)", 62, 35, 110)],
       hint: "Dinlenik nabzı sabah yataktan kalkmadan ölç. Kalp hastalığın varsa veya nabzı etkileyen ilaç kullanıyorsan bu tabloyu kullanma, hekime sor.",
@@ -1071,7 +1107,7 @@
         L.fields.map((f) => `<div class="field${f.full ? " field--full" : ""}" data-f="${f.id}"><label for="f-${f.id}">${f.label}</label>` + (f.opts ? `<select id="f-${f.id}">${f.opts.map(([v, t]) => `<option value="${v}"${String(raw(f)) === v ? " selected" : ""}>${t}</option>`).join("")}</select>` : `<input id="f-${f.id}" inputmode="decimal" autocomplete="off" value="${esc(String(raw(f)).replace(".", ","))}" aria-describedby="e-${f.id}"><span class="field-err" id="e-${f.id}"></span>`) + `</div>`).join("") +
         `</form><p class="calc-note">${L.hint}</p></div><div class="calc-card" id="res" aria-live="polite"></div></div>`;
       $("#lab form").addEventListener("submit", (e) => e.preventDefault());
-      L.fields.forEach((f) => $("#f-" + f.id).addEventListener("input", (e) => { form[f.id] = e.target.value; store.set("kuvvet_form_v2", form); barKg = 0; renderLab(false); }));
+      L.fields.forEach((f) => { const el = $("#f-" + f.id), fn = (e) => { form[f.id] = e.target.value; store.set("kuvvet_form_v2", form); if (f.id !== "rmBar") barKg = 0; renderLab(false); }; el.addEventListener("input", fn); if (f.opts) el.addEventListener("change", fn); });
     }
     const vals = {}; let bad = 0;
     L.fields.forEach((f) => { if (f.opts) vals[f.id] = String(raw(f)); });
@@ -1155,7 +1191,7 @@
     if (!h) { t.hidden = true; return; }
     const g = kmGroup(h.id); t.hidden = false;
     t.innerHTML = `<strong>${esc(kmName(h.id))}</strong><span>${g ? esc(grpName(g)) : "12 grubun dışında"}</span>`;
-    t.style.left = Math.min(h.x + 14, $("#bodyMap .kmap").clientWidth - t.offsetWidth - 4) + "px"; t.style.top = Math.max(4, h.y - 46) + "px";
+    t.style.left = Math.max(4, Math.min(h.x + 14, $("#bodyMap .kmap").clientWidth - t.offsetWidth - 4)) + "px"; t.style.top = Math.max(4, h.y - 46) + "px";
   }
   let kmT = 0, kmLast = 0;
   $("#bodyMap").addEventListener("pointermove", (e) => {
@@ -1175,7 +1211,7 @@
   });
   $("#muscleNav").addEventListener("pointerover", (e) => { const b = e.target.closest("[data-id]"); KM.hover = b ? { g: b.dataset.id } : null; kmPaint(); });
   $("#muscleNav").addEventListener("pointerleave", () => { KM.hover = null; kmPaint(); });
-  const kmObs = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { kmLoad().then(kmPaint); kmObs.disconnect(); } }, { rootMargin: "600px" });
+  const kmObs = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { kmLoad().then(kmPaint).catch(() => {}); kmObs.disconnect(); } }, { rootMargin: "600px" });
   kmObs.observe($("#bodyMap"));
   function renderMus() {
     KM.single = null;
@@ -1312,7 +1348,7 @@
   document.addEventListener("click", (e) => { if (e.target.closest("[data-search]")) { navLinks.classList.remove("open"); openSearch(); } });
   // Klavye: "/" arama; günlükte Enter seti işaretler.
   document.addEventListener("keydown", (e) => {
-    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
     if (e.key === "/" && !typing && !$("dialog[open]")) { e.preventDefault(); openSearch(); }
   });
 

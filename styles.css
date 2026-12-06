@@ -1428,7 +1428,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 760px) {
   .mobile-dock a { font-size: 0.64rem; }
   .b-row { padding: 10px; }
-  .b-ctl { flex-wrap: nowrap; gap: 6px; }
+  .b-ctl { flex-wrap: wrap; gap: 6px; }
   .b-step button { width: 30px; }
   .b-step span { min-width: 1.6rem; }
   .b-ctl input { width: 4.4rem; }
@@ -1884,7 +1884,14 @@ html.salon-on, html.salon-on body { overflow: hidden; }
 #sayac .timer-btn { min-height: 48px; padding: 0 18px; font-size: 0.9rem; }
 @media (max-width: 760px) { .m-tabs { top: 64px; margin-left: -4px; margin-right: -4px; } .m-tabs button { flex: 0 0 auto; padding: 0 14px; font-size: 0.88rem; } }
 
-/* ---------- 3B hareket görüntüleyici ---------- */
+[data-theme="dark"] .w-check.done,
+[data-theme="dark"] .w-set.done .w-check,
+[data-theme="dark"] .salon-set.done .salon-check { color: #141413; }
+[data-theme="dark"] .pill-btn.active,
+[data-theme="dark"] .prog-card-btn.active { border-color: var(--accent-terracotta); }
+.w-progpick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm); }
+.w-progpick label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 260px; font-size: 0.9rem; font-weight: 600; }
+.w-progpick select { flex: 1 1 220px; min-width: 0; padding: 8px 10px; border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: var(--bg-paper); color: var(--ink-primary); font: inherit; }
 .ex-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .ex-actions .btn-3d { margin-top: 0; }
 .btn-video { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border: 1px solid var(--border-light); border-radius: 999px; background: transparent; color: var(--ink-primary); font: 600 0.82rem/1.2 var(--font-body); text-decoration: none; transition: border-color .15s, background .15s, color .15s; }

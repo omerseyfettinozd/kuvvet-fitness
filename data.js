@@ -1,591 +1,669 @@
-// KUVVET - Bilimsel Antrenman, Biyomekanik ve Performans Veri Katmanı
+// KUVVET veri katmanı. Kaynaklar ve iddia karşılaştırması kaynaklar.js içinde.
+(function () {
+  // Hareket kalıbı -> kas katkısı. Ana kas 1, belirgin yardımcı kas 0.5 ("kesirli set", Pelland 2026).
+  const P = {
+    press: { gogus: 1, triceps: 0.5 }, fly: { gogus: 1 }, ohp: { yanomuz: 0.5, triceps: 0.5 },
+    lateral: { yanomuz: 1 }, rear: { arkaomuz: 1, ustsirt: 0.5 },
+    vpull: { lat: 1, biceps: 0.5 }, row: { lat: 1, ustsirt: 0.5, biceps: 0.5 }, wrow: { ustsirt: 1, lat: 0.5, arkaomuz: 0.5, biceps: 0.5 },
+    pullover: { lat: 1 }, shrug: { ustsirt: 1 }, curl: { biceps: 1 }, hammer: { biceps: 1 }, tri: { triceps: 1 },
+    squat: { quad: 1, kalca: 0.5 }, ext: { quad: 1 }, legcurl: { hamstring: 1 }, hinge: { hamstring: 1, kalca: 0.5 },
+    back: { kalca: 1, hamstring: 0.5 }, glute: { kalca: 1 }, calf: { kalf: 1 }, abs: { karin: 1 }, fore: {}
+  };
+  // e(ad, set, tekrar, not, kalıp)
+  const e = (name, sets, reps, note, p) => ({ name, sets, reps, note, p });
 
-window.KUVVET_DATA = {
-  programs: [
+  const programs = [
     {
-      id: "fullbody-3",
-      name: "3 Günlük Full Body",
-      daysCount: 3,
-      level: "yeni",
-      goal: "ilk-10-kg",
-      meta: "3 GÜN / HAFTA · TEMEL KUVVET & İLK 10 KG",
-      summary: "Spora yeni başlayanlar ve ilk 12-18 ayda 8-10 kg saf kas kazanmak isteyenler için temel bileşik hareketler ve aktif yetersizlik çözümleriyle optimize edilmiş A/B dönüşümlü program.",
-      schedule: "Pazartesi (A) · Çarşamba (B) · Cuma (A) · Sonraki hafta B-A-B",
-      restRule: "Bileşikler 3-4 dk, izoleler 1.5-2 dk",
-      rirRule: "İlk ay RIR 2-3 (form), sonrası RIR 1-2",
-      days: [
-        {
-          title: "Gün A",
-          focus: "Alt Vücut İtiş + Göğüs + Dikey Çekiş",
-          exercises: [
-            { name: "Squat (Barbell / Hack / Goblet)", sets: 3, reps: "6-8", note: "Tam derinlik; yarım tekrar yapma" },
-            { name: "Bench Press (Barbell / Makine)", sets: 3, reps: "6-8", note: "Tam ROM, göğüste kontrollü iniş" },
-            { name: "Lat Pulldown (Omuz Genişliği)", sets: 3, reps: "8-12", note: "Dirsekleri kalçaya çek, göğsü dik tut" },
-            { name: "Leg Extension (Koltuk En Geride)", sets: 2, reps: "10-12", note: "Rectus femoris için kalçayı kaldırmadan" },
-            { name: "Cable veya Dumbbell Lateral Raise", sets: 3, reps: "12-15", note: "Skapular düzlemde, yan omuz odaklı" },
-            { name: "Standing Calf Raise (Dizler Düz)", sets: 3, reps: "10-15", note: "Altta 1 sn tam esneme, gastrocnemius" }
-          ]
-        },
-        {
-          title: "Gün B",
-          focus: "Arka Zincir + Üst Göğüs + Yatay Çekiş",
-          exercises: [
-            { name: "Romanian Deadlift (RDL)", sets: 3, reps: "6-8", note: "Kalçayı geriye it, hamstring uzun boyda" },
-            { name: "Incline Dumbbell / Machine Press", sets: 3, reps: "8-10", note: "30-45 derece açı, üst göğüs tam esneme" },
-            { name: "Chest-Supported Machine Row", sets: 3, reps: "8-10", note: "Göğüs yaslı, yüksek stabilite" },
-            { name: "Cable Overhead Triceps Extension", sets: 2, reps: "10-12", note: "Long head izolasyonu, omuz sabit" },
-            { name: "Preacher Curl veya Incline DB Curl", sets: 2, reps: "10-12", note: "Aşağıda tam açılma, süpinasyon" },
-            { name: "Ağırlıklı Cable Crunch / Ab Roller", sets: 3, reps: "10-15", note: "Omurgayı bükerek progresif yükleme" }
-          ]
-        }
+      id: "fullbody-3", name: "Tüm vücut, 3 gün", days: 3, level: "Yeni başlayan", forWho: "İlk 12-18 ay",
+      summary: "A ve B günleri dönüşümlü gider. Her kası haftada bir buçuk kez, teknik gerektiren hareketleri sık tekrar ederek çalışırsın.",
+      schedule: "1. hafta A-B-A, 2. hafta B-A-B", rest: "Bileşik 2-4 dk, izole 1,5-2 dk", effort: "İlk ay RIR 2-3, sonra RIR 1-2",
+      plan: [
+        { title: "A günü", focus: "Quad, göğüs, dikey çekiş", x: 1.5, ex: [
+          e("Squat (bar, hack veya goblet)", 3, "6-8", "Kontrol edebildiğin en derin noktaya kadar", "squat"),
+          e("Bench press (bar veya makine)", 3, "6-8", "Göğüste kontrollü iniş", "press"),
+          e("Lat pulldown, omuz genişliği", 3, "8-12", "Dirsekleri kalçaya doğru çek", "vpull"),
+          e("Leg extension", 2, "10-12", "Sırtlığı geriye al, kalça kalkmasın", "ext"),
+          e("Lateral raise (kablo veya dambıl)", 3, "12-15", "Kollar hafif önde", "lateral"),
+          e("Ayakta calf raise", 3, "10-15", "Diz düz, altta 1 sn bekle", "calf")] },
+        { title: "B günü", focus: "Arka bacak, üst göğüs, yatay çekiş", x: 1.5, ex: [
+          e("Romanian deadlift", 3, "6-8", "Kalçayı geriye it, sırt düz", "hinge"),
+          e("Incline press (dambıl veya makine)", 3, "8-10", "Bench 30 derece civarı", "press"),
+          e("Göğüs destekli row", 3, "8-10", "Gövde pede yaslı", "row"),
+          e("Oturarak leg curl", 2, "10-12", "Tam aç, kontrollü kapat", "legcurl"),
+          e("Baş üstü triceps extension (kablo)", 2, "10-12", "Dirsek sabit", "tri"),
+          e("Incline dambıl curl", 2, "10-12", "Altta tam açıl", "curl"),
+          e("Reverse pec deck veya face pull", 2, "12-15", "Arka omuz", "rear"),
+          e("Kablo crunch veya ab roller", 3, "10-15", "Belini çukurlaştırma", "abs")] }
       ]
     },
     {
-      id: "upper-lower-4",
-      name: "4 Günlük Upper / Lower",
-      daysCount: 4,
-      level: "orta",
-      goal: "recomp",
-      meta: "4 GÜN / HAFTA · YAĞ YAKIMI & RECOMP",
-      summary: "Vücut kaslarının %75'ini oluşturan alt vücudu haftada 2 kez güçlü çalıştırarak metabolizmayı yüksek tutan, ekstra kardiyoya boğulmadan atletik fizik sağlayan klasik sistem.",
-      schedule: "Pazartesi (Upper 1) · Salı (Lower 1) · Perşembe (Upper 2) · Cuma (Lower 2)",
-      restRule: "Bileşikler 3-5 dk, izoleler 2 dk",
-      rirRule: "Bileşikler RIR 1-2, makineler RIR 0-1",
-      days: [
-        {
-          title: "Upper 1 (İtiş Odaklı)",
-          focus: "Üst Göğüs + Lat + Yan Omuz + Kollar",
-          exercises: [
-            { name: "Incline Smith / Machine Press", sets: 3, reps: "6-8", note: "30-45° açı, skapula depresyonda" },
-            { name: "Chest-Supported Row (Dirsek Yakın)", sets: 3, reps: "8-10", note: "Lat ekstansiyon odaklı, strap kullan" },
-            { name: "Pec Deck Fly", sets: 3, reps: "10-12", note: "En stabil göğüs izolasyonu, tam esneme" },
-            { name: "Chest-Supported / Cable Lateral Raise", sets: 3, reps: "12-15", note: "Savurmadan kontrollü açış" },
-            { name: "Cable Overhead Triceps Extension", sets: 3, reps: "8-12", note: "Long head odaklı, düz/açılı bar" },
-            { name: "Preacher Curl", sets: 3, reps: "8-12", note: "Tam ekstansiyon, dirsek sabit" }
-          ]
-        },
-        {
-          title: "Lower 1 (Quad Odaklı)",
-          focus: "Vastus + Rectus Femoris + Hamstring + Kalf",
-          exercises: [
-            { name: "Hack Squat veya Derin Squat", sets: 3, reps: "6-8", note: "Dik gövde, diz öne, tam derinlik" },
-            { name: "Seated Leg Curl", sets: 3, reps: "8-12", note: "Kalça bükülü, uzun kas boyu" },
-            { name: "Leg Extension (Koltuk En Geride)", sets: 3, reps: "10-12", note: "Rectus femoris tam aktivasyon" },
-            { name: "Standing Calf Raise (Dizler Kilitli)", sets: 3, reps: "10-15", note: "Altta 1 sn bekleme" },
-            { name: "Machine / Cable Rope Crunch", sets: 3, reps: "10-15", note: "Ağırlıklı üst karın" }
-          ]
-        },
-        {
-          title: "Upper 2 (Çekiş Odaklı)",
-          focus: "Lat Addüksiyon + Üst Sırt + Omuz + Arka Omuz",
-          exercises: [
-            { name: "Weighted Pull-up / Wide Pulldown", sets: 3, reps: "6-10", note: "Omuzdan hafif geniş, strap ile" },
-            { name: "Chest-Supported Wide Row (Trapez)", sets: 3, reps: "8-12", note: "Dirsekler yana açık, kürek kemiklerini sal" },
-            { name: "High Incline Overhead Press", sets: 3, reps: "6-8", note: "70-80° bench açısı, tam ROM" },
-            { name: "Machine Chest Press", sets: 3, reps: "8-12", note: "Orta/alt göğüs tam esneme" },
-            { name: "Reverse Pec Deck Fly", sets: 3, reps: "12-15", note: "Arka omuz, kolları dışa aç" },
-            { name: "Hammer Curl / Reverse Curl", sets: 3, reps: "12-15", note: "Brachialis ve brachioradialis" }
-          ]
-        },
-        {
-          title: "Lower 2 (Posterior Odaklı)",
-          focus: "Hamstring + Kalça + Quad + Core",
-          exercises: [
-            { name: "RDL / Stiff-Leg Deadlift", sets: 3, reps: "6-8", note: "Dizler sabit, kalça menteşesi" },
-            { name: "Leg Press (Ayaklar Orta/Aşağı)", sets: 3, reps: "8-10", note: "Bel kalkmadan tam derinlik" },
-            { name: "Seated Leg Curl", sets: 2, reps: "10-12", note: "Ayak parmakları kendine çekili" },
-            { name: "Kalça Odaklı 45° Back Extension", sets: 3, reps: "12-15", note: "Ped aşağıda, üst sırt hafif kambur" },
-            { name: "Standing Calf Raise (Dizler Kilitli)", sets: 3, reps: "10-15", note: "Gastrocnemius tam esneme" },
-            { name: "Ab Roller / Hanging Leg Raise", sets: 3, reps: "10-15", note: "Pelvisi döndürerek alt karın" }
-          ]
-        }
+      id: "upper-lower-4", name: "Üst / alt, 4 gün", days: 4, level: "Orta", forWho: "Çoğu kişi için iyi denge",
+      summary: "Her bölge haftada iki kez çalışır. Seans süresi makul kalır, toparlanma için üç boş gün bırakır.",
+      schedule: "Pzt üst, Sal alt, Per üst, Cum alt", rest: "Bileşik 2-4 dk, izole 1,5-2 dk", effort: "Bileşik RIR 1-2, makine RIR 0-1",
+      plan: [
+        { title: "Üst 1", focus: "Üst göğüs, lat, yan omuz, kol", x: 1, ex: [
+          e("Incline press (smith veya makine)", 3, "6-8", "30 derece civarı", "press"),
+          e("Göğüs destekli row, dirsek yakın", 3, "8-10", "Gerekirse kayış kullan", "row"),
+          e("Pec deck fly", 3, "10-12", "Esnemede kontrol", "fly"),
+          e("Lateral raise", 3, "12-15", "Savurmadan", "lateral"),
+          e("Baş üstü triceps extension", 3, "8-12", "Uzun baş odaklı", "tri"),
+          e("Preacher curl", 3, "8-12", "Altta tam açıl", "curl")] },
+        { title: "Alt 1", focus: "Quad, hamstring, kalf", x: 1, ex: [
+          e("Hack squat veya squat", 3, "6-8", "Tam derinlik", "squat"),
+          e("Oturarak leg curl", 3, "8-12", "Kalça bükülü, kas uzun boyda", "legcurl"),
+          e("Leg extension", 3, "10-12", "Sırtlık geride", "ext"),
+          e("Ayakta calf raise", 4, "10-15", "Altta 1 sn bekle", "calf"),
+          e("Kablo veya makine crunch", 3, "10-15", "Ağırlığı kademeli artır", "abs")] },
+        { title: "Üst 2", focus: "Sırt, omuz, arka omuz", x: 1, ex: [
+          e("Barfiks veya geniş pulldown", 4, "6-10", "Altta tam açıl", "vpull"),
+          e("Göğüs destekli geniş row", 3, "8-12", "Dirsekler yana", "wrow"),
+          e("Makine chest press", 3, "8-12", "Esnemede kontrol", "press"),
+          e("Yüksek eğimli omuz press", 2, "6-8", "Bench 70-80 derece", "ohp"),
+          e("Lateral raise", 3, "12-15", "Son set RIR 0-1", "lateral"),
+          e("Reverse pec deck", 3, "12-15", "Kolları dışa aç", "rear"),
+          e("Hammer curl", 3, "10-15", "Brachialis ve önkol", "hammer")] },
+        { title: "Alt 2", focus: "Arka zincir, kalça, quad", x: 1, ex: [
+          e("Romanian deadlift", 3, "6-8", "Kalça menteşesi", "hinge"),
+          e("Leg press", 3, "8-10", "Bel pedden kalkmasın", "squat"),
+          e("Leg extension", 2, "10-15", "", "ext"),
+          e("45 derece back extension", 3, "12-15", "Kalçadan bükül", "back"),
+          e("Ayakta calf raise", 4, "10-15", "Diz düz", "calf"),
+          e("Ab roller veya asılı bacak kaldırma", 3, "10-15", "Pelvisi kıvır", "abs")] }
       ]
     },
     {
-      id: "ppl-ul-5",
-      name: "5 Günlük PPL + Upper / Lower",
-      daysCount: 5,
-      level: "ileri",
-      goal: "hipertrofi",
-      meta: "5 GÜN / HAFTA · DENGELİ HİBRİT SPLİT",
-      summary: "Haftada 5 gün çalışan orta ve ileri seviye sporcular için matematiksel olarak en dengeli hibrit split. Üst vücutta bölgesel hipertrofi çeşitliliği sunarken alt vücudu haftada 2 tam gün işler.",
-      schedule: "Pzt (Push) · Salı (Pull) · Çar (Legs 1) · Perş (Dinlenme) · Cuma (Upper) · Cmt (Lower 2)",
-      restRule: "Bileşikler 3-5 dk, izoleler 2-3 dk",
-      rirRule: "Bileşikler RIR 1-2, izoleler RIR 0-1",
-      days: [
-        {
-          title: "1. Gün: Push",
-          focus: "Üst Göğüs + Omuz + Triceps",
-          exercises: [
-            { name: "Incline Smith Machine Press", sets: 3, reps: "6-8", note: "30-45° açı, üst göğüs odaklı" },
-            { name: "Pec Deck Fly", sets: 3, reps: "8-12", note: "Tam esneme, düşük MSS yorgunluğu" },
-            { name: "Seated Overhead Press", sets: 3, reps: "6-8", note: "Ön ve yan omuz temeli" },
-            { name: "Cable Lateral Raise", sets: 3, reps: "12-15", note: "Makara bilek hizasında, sabit gövde" },
-            { name: "Dumbbell Skull Crusher", sets: 3, reps: "8-12", note: "Baş arkasına kontrollü iniş" },
-            { name: "Triceps Pushdown (Düz/Rope)", sets: 2, reps: "10-12", note: "Gövde sabit, sert kilitleme" }
-          ]
-        },
-        {
-          title: "2. Gün: Pull",
-          focus: "Lat + Üst Sırt + Trapez + Biceps",
-          exercises: [
-            { name: "Machine Pulldown / Wide Lat Pulldown", sets: 3, reps: "8-10", note: "Addüksiyon açısı, strap kullan" },
-            { name: "Chest-Supported Single-Arm Row", sets: 3, reps: "8-10", note: "Dirsek kalçaya yakın, lat ekstansiyon" },
-            { name: "Wide Grip T-Bar / Machine Row", sets: 3, reps: "10-12", note: "Orta trapez ve arka omuz" },
-            { name: "Kelso Shrug / Geniş Smith Shrug", sets: 3, reps: "10-15", note: "Kürek kemiklerini tam salıp çek" },
-            { name: "Reverse Pec Deck Fly", sets: 3, reps: "12-15", note: "Arka omuz izolasyonu" },
-            { name: "Preacher Curl", sets: 3, reps: "8-12", note: "Tam ekstansiyon, dirsek sabit" },
-            { name: "Hammer Curl", sets: 2, reps: "12-15", note: "Brachialis ve önkol kalınlığı" }
-          ]
-        },
-        {
-          title: "3. Gün: Legs 1",
-          focus: "Quad + Hamstring + Kalf + Karın",
-          exercises: [
-            { name: "Hack Squat veya Derin Squat", sets: 3, reps: "6-8", note: "Tam derinlik, quad dominant" },
-            { name: "Seated Leg Curl", sets: 3, reps: "8-12", note: "Uzun boy hamstring" },
-            { name: "Leg Extension (Koltuk En Geride)", sets: 3, reps: "10-12", note: "Rectus femoris odaklı" },
-            { name: "Standing Calf Raise", sets: 3, reps: "10-15", note: "Diz kilitli, altta tam esneme" },
-            { name: "Ağırlıklı Cable Rope Crunch", sets: 3, reps: "12-15", note: "Stabil kalça, omurga fleksiyonu" }
-          ]
-        },
-        {
-          title: "4. Gün: Upper",
-          focus: "Orta Göğüs + Dar Lat + Omuz + İzole Kollar",
-          exercises: [
-            { name: "Machine Chest Press", sets: 3, reps: "6-8", note: "Orta/alt göğüs tam ROM" },
-            { name: "Dar V-Bar Lat Pulldown", sets: 3, reps: "10-12", note: "Üst lat ekstansiyon" },
-            { name: "Chest-Supported Lateral Raise", sets: 3, reps: "12-15", note: "Skapular düzlem" },
-            { name: "Incline DB Reverse Fly", sets: 3, reps: "12-15", note: "Göğüs destekli arka omuz" },
-            { name: "Cable Overhead Triceps Extension", sets: 3, reps: "10-12", note: "Long head tam esneme" },
-            { name: "Incline DB / Face Away Cable Curl", sets: 3, reps: "10-12", note: "50-60° açı, tam süpinasyon" }
-          ]
-        },
-        {
-          title: "5. Gün: Lower 2",
-          focus: "Arka Zincir + Kalça + Quad + Alt Karın",
-          exercises: [
-            { name: "Romanian Deadlift (RDL)", sets: 3, reps: "6-8", note: "Bar vücuda yakın, kalça menteşesi" },
-            { name: "Leg Press", sets: 3, reps: "8-10", note: "Kontrollü derinlik" },
-            { name: "Leg Extension", sets: 2, reps: "10-12", note: "İkinci rectus femoris uyarısı" },
-            { name: "Barbell Glute Bridge / Back Ext.", sets: 3, reps: "12-15", note: "Lockout odaklı kalça" },
-            { name: "Standing Calf Raise", sets: 3, reps: "10-15", note: "Dizler kilitli" },
-            { name: "Dragon Fly / Hanging Knee Raise", sets: 3, reps: "10-15", note: "Pelvis bükerek alt karın" }
-          ]
-        }
+      id: "ppl-ul-5", name: "İt / çek / bacak + üst / alt, 5 gün", days: 5, level: "İleri", forWho: "Haftada 5 gün toparlanabilenler",
+      summary: "Her bölgeye haftada iki kez dokunur, hacmi beş güne yayar. Uyku ve beslenme düzenin oturmuşsa tercih et.",
+      schedule: "Pzt it, Sal çek, Çar bacak, Per boş, Cum üst, Cmt alt", rest: "Bileşik 2-4 dk, izole 1,5-2 dk", effort: "Bileşik RIR 1-2, izole RIR 0-1",
+      plan: [
+        { title: "İt", focus: "Göğüs, omuz, triceps", x: 1, ex: [
+          e("Incline smith press", 3, "6-8", "30 derece civarı", "press"),
+          e("Pec deck fly", 3, "8-12", "Esnemede kontrol", "fly"),
+          e("Oturarak omuz press", 2, "6-8", "", "ohp"),
+          e("Kablo lateral raise", 3, "12-15", "Makara bilek hizasında", "lateral"),
+          e("Dambıl skull crusher", 2, "8-12", "Baş arkasına kontrollü iniş", "tri"),
+          e("Triceps pushdown", 2, "10-12", "Gövde sabit", "tri")] },
+        { title: "Çek", focus: "Lat, üst sırt, biceps", x: 1, ex: [
+          e("Geniş lat pulldown", 3, "8-10", "Kayış kullanabilirsin", "vpull"),
+          e("Tek kol göğüs destekli row", 3, "8-10", "Dirsek kalçaya yakın", "row"),
+          e("T-bar veya makine geniş row", 2, "10-12", "Dirsekler yana", "wrow"),
+          e("Reverse pec deck", 3, "12-15", "", "rear"),
+          e("Preacher curl", 3, "8-12", "Altta tam açıl", "curl"),
+          e("Hammer curl", 2, "12-15", "", "hammer")] },
+        { title: "Bacak", focus: "Quad, hamstring, kalf", x: 1, ex: [
+          e("Hack squat veya squat", 3, "6-8", "Tam derinlik", "squat"),
+          e("Oturarak leg curl", 3, "8-12", "", "legcurl"),
+          e("Leg extension", 3, "10-12", "Sırtlık geride", "ext"),
+          e("Ayakta calf raise", 4, "10-15", "Diz düz", "calf"),
+          e("Kablo crunch", 3, "12-15", "", "abs")] },
+        { title: "Üst", focus: "Göğüs, sırt, omuz, kol", x: 1, ex: [
+          e("Makine chest press", 3, "6-8", "", "press"),
+          e("Dar tutuş pulldown", 3, "10-12", "", "vpull"),
+          e("Lateral raise, göğüs destekli", 3, "12-15", "", "lateral"),
+          e("Incline dambıl reverse fly", 3, "12-15", "Göğüs pede yaslı", "rear"),
+          e("Baş üstü triceps extension", 3, "10-12", "Uzun baş odaklı", "tri"),
+          e("Incline dambıl curl", 3, "10-12", "", "curl")] },
+        { title: "Alt", focus: "Arka zincir, kalça, quad", x: 1, ex: [
+          e("Romanian deadlift", 3, "6-8", "Bar vücuda yakın", "hinge"),
+          e("Leg press", 3, "8-10", "Kontrollü derinlik", "squat"),
+          e("Leg extension", 2, "10-12", "", "ext"),
+          e("Hip thrust veya back extension", 3, "10-15", "Üstte tam kilitle", "glute"),
+          e("Ayakta calf raise", 4, "10-15", "", "calf"),
+          e("Asılı bacak kaldırma", 3, "10-15", "Pelvisi kıvır", "abs")] }
       ]
     },
     {
-      id: "torso-limbs-4",
-      name: "4 Günlük Torso / Limbs",
-      daysCount: 4,
-      level: "orta",
-      goal: "kol-odak",
-      meta: "4 GÜN / HAFTA · KOL ODAKLI SPORCULAR",
-      summary: "Gövde (göğüs, sırt, omuz) ve uzuv (bacak + kol) ayrımıyla kolları taze enerjiyle çalıştırırken alt vücut metabolizmasını da ihmal etmeyen stratejik 4 günlük split.",
-      schedule: "Pzt (Torso 1) · Salı (Limbs 1) · Perş (Torso 2) · Cuma (Limbs 2)",
-      restRule: "Bileşikler 3-4 dk, kollar 2 dk",
-      rirRule: "RIR 1-2 (kollarda son set RIR 0)",
-      days: [
-        {
-          title: "Torso 1 & 2 (Gövde)",
-          focus: "Göğüs + Sırt + Yan/Arka Omuz",
-          exercises: [
-            { name: "Incline Press (1. Gün) / Flat Press (2. Gün)", sets: 3, reps: "6-10", note: "Tam ROM, göğüs ana yükleme" },
-            { name: "Wide Pulldown (1) / Dar V-Bar Pulldown (2)", sets: 3, reps: "8-12", note: "Lat addüksiyon + ekstansiyon" },
-            { name: "Chest-Supported Row (1) / Wide Row (2)", sets: 3, reps: "8-12", note: "Sırt kalınlığı ve orta trapez" },
-            { name: "Pec Deck Fly", sets: 3, reps: "10-12", note: "Göğüs izolasyonu" },
-            { name: "Lateral Raise", sets: 3, reps: "12-15", note: "Yan omuz odaklı" },
-            { name: "Reverse Pec Deck Fly", sets: 3, reps: "12-15", note: "Arka omuz izolasyonu" }
-          ]
-        },
-        {
-          title: "Limbs 1 (Bacak Öncelikli)",
-          focus: "Quad + Hamstring + Kalf + Kollar",
-          exercises: [
-            { name: "Squat / Leg Press", sets: 3, reps: "6-8", note: "Ana alt vücut yükü" },
-            { name: "Seated Leg Curl", sets: 3, reps: "8-12", note: "Uzun boy hamstring" },
-            { name: "Leg Extension (Koltuk Geri)", sets: 2, reps: "10-12", note: "Rectus femoris" },
-            { name: "Standing Calf Raise", sets: 3, reps: "10-15", note: "Dizler düz" },
-            { name: "Preacher Curl", sets: 3, reps: "8-12", note: "Biceps tam ROM" },
-            { name: "Triceps Pushdown", sets: 3, reps: "8-12", note: "Düz bar veya uzun halat" }
-          ]
-        },
-        {
-          title: "Limbs 2 (Kol Öncelikli)",
-          focus: "Taze Enerjiyle Kollar + Arka Bacak",
-          exercises: [
-            { name: "Incline Dumbbell Curl (50-60°)", sets: 3, reps: "8-10", note: "Seans başı tam odak, süpinasyon" },
-            { name: "Cable Overhead Triceps Extension", sets: 3, reps: "8-12", note: "Long head öncelikli" },
-            { name: "Hammer Curl", sets: 3, reps: "12-15", note: "Önkol ve brachialis kalınlığı" },
-            { name: "Romanian Deadlift (RDL)", sets: 3, reps: "6-8", note: "Arka zincir temeli" },
-            { name: "Leg Extension", sets: 3, reps: "10-12", note: "Haftalık ikinci quad uyarısı" },
-            { name: "Ağırlıklı Cable Crunch", sets: 3, reps: "12-15", note: "Core tamamlayıcı" }
-          ]
-        }
+      id: "torso-limbs-4", name: "Gövde / uzuv, 4 gün", days: 4, level: "Orta", forWho: "Kollarını öne almak isteyenler",
+      summary: "Kollar sırt ve göğüsten sonra değil, bacak günlerinde dinç çalışır.",
+      schedule: "Pzt gövde, Sal uzuv, Per gövde, Cum uzuv", rest: "Bileşik 2-4 dk, kol 1,5-2 dk", effort: "RIR 1-2, kollarda son set RIR 0",
+      plan: [
+        { title: "Gövde 1", focus: "Üst göğüs, sırt, omuz", x: 1, ex: [
+          e("Incline press", 3, "6-10", "", "press"), e("Geniş lat pulldown", 3, "8-12", "", "vpull"),
+          e("Göğüs destekli row", 3, "8-12", "Dirsek yakın", "row"), e("Pec deck fly", 2, "10-12", "", "fly"),
+          e("Lateral raise", 3, "12-15", "", "lateral"), e("Reverse pec deck", 3, "12-15", "", "rear")] },
+        { title: "Uzuv 1", focus: "Önce bacak, sonra kol", x: 1, ex: [
+          e("Squat veya leg press", 3, "6-8", "", "squat"), e("Oturarak leg curl", 3, "8-12", "", "legcurl"),
+          e("Leg extension", 2, "10-12", "", "ext"), e("Ayakta calf raise", 4, "10-15", "Diz düz", "calf"),
+          e("Hip thrust", 2, "8-12", "", "glute"), e("Preacher curl", 3, "8-12", "", "curl"), e("Triceps pushdown", 3, "8-12", "", "tri"), e("Asılı bacak kaldırma", 2, "10-15", "Pelvisi kıvır", "abs")] },
+        { title: "Gövde 2", focus: "Orta göğüs, sırt, omuz", x: 1, ex: [
+          e("Düz press (bar veya makine)", 3, "6-10", "", "press"), e("Dar tutuş pulldown", 3, "8-12", "", "vpull"),
+          e("Geniş row", 3, "8-12", "Dirsekler yana", "wrow"), e("Pec deck fly", 2, "10-12", "", "fly"),
+          e("Lateral raise", 3, "12-15", "", "lateral"), e("Reverse pec deck", 3, "12-15", "", "rear")] },
+        { title: "Uzuv 2", focus: "Önce kol, sonra arka bacak", x: 1, ex: [
+          e("Incline dambıl curl", 3, "8-10", "", "curl"), e("Baş üstü triceps extension", 3, "8-12", "Uzun baş odaklı", "tri"),
+          e("Romanian deadlift", 3, "6-8", "", "hinge"), e("Leg press", 3, "8-12", "", "squat"),
+          e("Ayakta calf raise", 4, "10-15", "", "calf"), e("Kablo crunch", 4, "12-15", "", "abs")] }
       ]
     },
     {
-      id: "ppl-5-bro-alt",
-      name: "5 Günlük Geliştirilmiş PPL",
-      daysCount: 5,
-      level: "orta",
-      goal: "hipertrofi",
-      meta: "5 GÜN / HAFTA · BRO-SPLİT ALTERNATİFİ",
-      summary: "Tek güne çöp hacim yığan Bro-Split'in ve 7 günlük bekleme atrofisi hatasının yerine geliştirilmiş, üst vücut frekansını haftada 2'ye çıkaran 5 günlük PPL+PP şablonu.",
-      schedule: "Push 1 · Pull 1 · Legs · Push 2 · Pull 2",
-      restRule: "En az 2-3 dakika dinlenme",
-      rirRule: "Piramit yok, sabit RIR 1-2",
-      days: [
-        {
-          title: "Push 1 & Push 2",
-          focus: "Göğüs + Omuz + Triceps + Core",
-          exercises: [
-            { name: "Push 1: Bench Press / Push 2: Overhead Press", sets: 3, reps: "6-10", note: "Ana itiş hareketi, tam ROM" },
-            { name: "Push 1: Lateral Raise / Push 2: Pec Deck Fly", sets: 3, reps: "10-15", note: "Yan omuz ve göğüs izolasyonu" },
-            { name: "Push 1: Triceps Pushdown / Push 2: Skull Crusher", sets: 3, reps: "8-12", note: "Triceps tüm başlar + long head" },
-            { name: "Core: Hanging Knee Raise", sets: 3, reps: "12-15", note: "Her iki Push sonunda pelvis bükerek" }
-          ]
-        },
-        {
-          title: "Pull 1 & Pull 2",
-          focus: "Üst Sırt + Lat + Biceps + Önkol",
-          exercises: [
-            { name: "Pull 1: Wide Row / Pull 2: Neutral Row", sets: 3, reps: "8-10", note: "Üst sırt ve üst lat çeşitliliği" },
-            { name: "Pull 1: Wide Pulldown / Pull 2: Pullover", sets: 3, reps: "8-12", note: "Addüksiyon + izole lat ekstansiyon" },
-            { name: "Pull 1: Posterior Fly / Pull 2: Kelso Shrug", sets: 3, reps: "10-15", note: "Arka omuz ve orta/alt trapez" },
-            { name: "Dumbbell Preacher Curl", sets: 3, reps: "8-12", note: "Her iki Pull gününde" },
-            { name: "Wrist Extension (Önkol)", sets: 3, reps: "12-15", note: "Ekstansör odaklı önkol" }
-          ]
-        },
-        {
-          title: "Legs (Bacak Günü)",
-          focus: "Quad + Kalça + Hamstring + Kalf",
-          exercises: [
-            { name: "Leg Press (Ayaklar Orta/Aşağı)", sets: 3, reps: "8-10", note: "Quad odaklı tam derinlik" },
-            { name: "Barbell / Machine Hip Bridge", sets: 3, reps: "8-12", note: "Kısa ROM kalça izolasyonu" },
-            { name: "Seated Leg Curl", sets: 3, reps: "8-12", note: "En başa veya sona konabilir" },
-            { name: "Diz Kilitli Calf Raise (Leg Press/Smith)", sets: 3, reps: "10-15", note: "Tam esnetip düze kadar çek" }
-          ]
-        }
+      id: "ppl-5-bro-alt", name: "İt / çek / bacak / it / çek, 5 gün", days: 5, level: "Orta", forWho: "Bölgesel programdan geçenler",
+      summary: "Tek güne tek kas yığan bölgesel programın yerine geçer. Üst vücut haftada iki, bacak bir kez çalışır.",
+      caution: "Bacak haftada bir kez ve görece az set alıyor. Bacak önceliğinse İt / çek / bacak + üst / alt programını seç.",
+      schedule: "İt 1, çek 1, bacak, it 2, çek 2", rest: "Bileşik 2-3 dk, izole 1,5-2 dk", effort: "Sabit RIR 1-2, piramit yok",
+      plan: [
+        { title: "İt 1", focus: "Göğüs, yan omuz, triceps", x: 1, ex: [
+          e("Bench press", 3, "6-10", "", "press"), e("Incline press", 3, "8-12", "", "press"), e("Lateral raise", 3, "12-15", "", "lateral"),
+          e("Triceps pushdown", 3, "8-12", "", "tri"), e("Asılı diz kaldırma", 3, "12-15", "Pelvisi kıvır", "abs")] },
+        { title: "Çek 1", focus: "Üst sırt, lat, biceps", x: 1, ex: [
+          e("Geniş row", 3, "8-10", "", "wrow"), e("Geniş pulldown", 3, "8-12", "", "vpull"), e("Reverse fly", 3, "12-15", "", "rear"),
+          e("Dambıl preacher curl", 3, "8-12", "", "curl"), e("Bilek extension", 2, "12-15", "Önkol", "fore")] },
+        { title: "Bacak", focus: "Quad, hamstring, kalça, kalf", x: 1, ex: [
+          e("Leg press veya squat", 4, "8-10", "", "squat"), e("Oturarak leg curl", 4, "8-12", "", "legcurl"), e("Leg extension", 3, "10-12", "", "ext"),
+          e("Hip thrust", 3, "8-12", "", "glute"), e("Ayakta calf raise", 4, "10-15", "", "calf")] },
+        { title: "İt 2", focus: "Omuz, göğüs, triceps", x: 1, ex: [
+          e("Omuz press", 3, "6-10", "", "ohp"), e("Pec deck fly", 3, "10-15", "", "fly"), e("Lateral raise", 3, "12-15", "", "lateral"),
+          e("Skull crusher", 3, "8-12", "", "tri"), e("Asılı diz kaldırma", 3, "12-15", "", "abs")] },
+        { title: "Çek 2", focus: "Lat, trapez, biceps", x: 1, ex: [
+          e("Nötr tutuş row", 3, "8-10", "", "row"), e("Pullover (kablo veya makine)", 3, "8-12", "", "pullover"), e("Kelso shrug", 3, "10-15", "", "shrug"),
+          e("Dambıl preacher curl", 3, "8-12", "", "curl"), e("Reverse fly", 2, "12-15", "", "rear")] }
       ]
     },
     {
-      id: "ppl-3-free",
-      name: "3 Günlük Eklem Dostu PPL",
-      daysCount: 3,
-      level: "yeni",
-      goal: "hipertrofi",
-      meta: "3 GÜN / HAFTA · YÜKSEK STABİLİTE",
-      summary: "Haftada 3 gün ayırabilen ancak PPL formatını tercih edenler için yüksek stabiliteli, eklem dostu ve makine destekli hareketlerden oluşan sade şablon.",
-      schedule: "Pazartesi (Push) · Çarşamba (Pull) · Cuma (Legs)",
-      restRule: "Bileşiklerde 3 dk, izolelerde 2 dk",
-      rirRule: "Tüm çalışma setleri RIR 1-2",
-      days: [
-        {
-          title: "1. Gün: Push",
-          focus: "Göğüs + Omuz + Triceps",
-          exercises: [
-            { name: "Incline Chest Press (Makine)", sets: 3, reps: "6-8", note: "Üst göğüs ve ön omuz" },
-            { name: "Pec Deck Fly", sets: 3, reps: "8-12", note: "Tam esneme ve kasılma" },
-            { name: "High Incline Overhead Press", sets: 3, reps: "6-8", note: "Ön ve orta omuz" },
-            { name: "Cable Lateral Raise", sets: 3, reps: "10-15", note: "İstasyona tutunarak stabil" },
-            { name: "Hafif Incline DB Skull Crusher", sets: 3, reps: "8-12", note: "İzole triceps" },
-            { name: "Triceps Pushdown", sets: 3, reps: "8-12", note: "Tüm başlar" }
-          ]
-        },
-        {
-          title: "2. Gün: Pull",
-          focus: "Sırt + Trapez + Biceps",
-          exercises: [
-            { name: "Chest Supported Machine Row", sets: 3, reps: "8-10", note: "Göğüs yaslı, kanat odaklı" },
-            { name: "Geniş Tutuş Lat Pulldown", sets: 3, reps: "12-15", note: "Kanatlarda maksimum gerilim" },
-            { name: "Wide Grip Seated Row", sets: 3, reps: "12-15", note: "Dirsekler açık, trapez ve arka omuz" },
-            { name: "Geniş Tutuş Smith Machine Shrug", sets: 3, reps: "12-15", note: "Üst/orta trapez" },
-            { name: "Tek Taraflı DB Preacher Curl", sets: 3, reps: "8-12", note: "Altta tam esneme" },
-            { name: "Hammer Curl", sets: 3, reps: "15-20", note: "Tam salma ve kasılma" }
-          ]
-        },
-        {
-          title: "3. Gün: Legs",
-          focus: "Bacak + Kalf + Core",
-          exercises: [
-            { name: "Derin Squat", sets: 4, reps: "8", note: "Yarıda kesmeden tam derinlik" },
-            { name: "Kalça Odaklı Back Extension", sets: 3, reps: "12-15", note: "Hamstring ve kalça" },
-            { name: "Leg Extension (Koltuk En Geri)", sets: 2, reps: "8-10", note: "Rectus femoris uzatılmış" },
-            { name: "Leg Press Makinede Calf Raise", sets: 3, reps: "10-15", note: "Dizler düz, gastrocnemius" },
-            { name: "Knee Raise", sets: 3, reps: "12-15", note: "Pelvisi döndürerek" },
-            { name: "Side Plank", sets: 3, reps: "30 sn", note: "Sağ ve sol ayrı, kalça stabil" }
-          ]
-        }
+      id: "ekipmansiz-3", name: "Ekipmansız tüm vücut, 3 gün", days: 3, level: "Yeni başlayan", forWho: "Evde, hiç ekipman olmadan başlayanlar",
+      summary: "Yalnızca vücut ağırlığı ve dolu bir çanta. A ve B günleri dönüşümlü gider; tekrar aralığının üstüne çıkınca çantaya ağırlık ekle ya da yavaşlat.",
+      schedule: "1. hafta A-B-A, 2. hafta B-A-B", rest: "1,5-2 dk", effort: "Son 2-3 tekrar zorlasın (RIR 1-3)",
+      plan: [
+        { title: "A günü", focus: "Bacak, itiş, sırt", x: 1.5, ex: [
+          e("Split squat (çantayla zorlaştır)", 3, "10-15", "Arka diz yere yaklaşsın", "squat"),
+          e("Derin şınav", 3, "8-15", "Zorsa dizler yerde", "press"),
+          e("Yüzüstü havlu çekişi", 3, "10-15", "Dirsekleri kaburgaya çek", "vpull"),
+          e("Havluyla kayan leg curl", 2, "8-12", "Kalça yukarıda", "legcurl"),
+          e("Su şişesiyle lateral raise", 2, "15-25", "1,5-5 litre", "lateral"),
+          e("Ters crunch", 2, "10-15", "Yavaş indir", "abs")] },
+        { title: "B günü", focus: "Kalça, omuz, kol", x: 1.5, ex: [
+          e("Tek bacak Romanian deadlift", 3, "8-12", "Gerekirse duvara dokun", "hinge"),
+          e("Pike şınav", 3, "6-12", "Kalça yukarıda", "ohp"),
+          e("Çantayla tek kol row", 3, "10-15", "Serbest el dizinde", "row"),
+          e("Reverse nordic", 2, "6-10", "Gidebildiğin kadar", "ext"),
+          e("Yüzüstü Y-T kaldırma", 2, "10-15", "Kürek kemiklerini sık", "rear"),
+          e("Elmas şınav", 2, "6-12", "Dirsekler gövdeye yakın", "tri"),
+          e("Çantayla curl", 2, "10-15", "Dirsek sabit", "curl"),
+          e("Tek bacak calf raise", 3, "12-20", "Basamakta, diz düz", "calf")] }
+      ]
+    },
+    {
+      id: "fullbody-2", name: "Tüm vücut, 2 gün", days: 2, level: "Yeni başlayan", forWho: "Haftada yalnızca iki günü olanlar",
+      summary: "İki seansla her kas haftada iki kez çalışır. İlk yıllar için yeterli; vakit buldukça üç güne geç.",
+      schedule: "Pzt ve Per (ya da aralarında en az bir gün)", rest: "Bileşik 2-3 dk, izole 1,5-2 dk", effort: "İlk ay RIR 2-3, sonra RIR 1-2",
+      plan: [
+        { title: "A günü", focus: "Squat, yatay itiş, dikey çekiş", x: 1, ex: [
+          e("Leg press veya goblet squat", 3, "8-12", "Kontrollü derinlik", "squat"),
+          e("Makine chest press veya dambıl press", 3, "8-12", "Esnemede kontrol", "press"),
+          e("Lat pulldown", 3, "8-12", "Dirsekleri kalçaya çek", "vpull"),
+          e("Oturarak leg curl", 2, "10-12", "Tam aç", "legcurl"),
+          e("Lateral raise", 2, "12-15", "Savurmadan", "lateral"),
+          e("Ayakta calf raise", 3, "10-15", "Diz düz", "calf")] },
+        { title: "B günü", focus: "Menteşe, eğimli itiş, row", x: 1, ex: [
+          e("Dambıl Romanian deadlift", 3, "8-12", "Kalçayı geriye it", "hinge"),
+          e("Incline dambıl veya makine press", 3, "8-12", "30 derece", "press"),
+          e("Göğüs destekli row", 3, "8-12", "Gövde pede yaslı", "row"),
+          e("Leg extension", 2, "10-15", "Sırtlık geride", "ext"),
+          e("Reverse pec deck", 2, "12-15", "Kolları dışa aç", "rear"),
+          e("Triceps pushdown", 2, "10-12", "Dirsek sabit", "tri"),
+          e("Dambıl curl", 2, "10-12", "Dirsek sabit", "curl"),
+          e("Kablo crunch", 2, "10-15", "Gövdeyi bük", "abs")] }
+      ]
+    },
+    {
+      id: "makine-3", name: "Makine ağırlıklı tüm vücut, 3 gün", days: 3, level: "Yeni başlayan", forWho: "Serbest ağırlıkta kendini rahat hissetmeyenler",
+      summary: "Sabit yollu makinelerle öğrenmesi kolay, güvenli bir başlangıç. Ağırlığı her hafta küçük adımlarla artır.",
+      schedule: "Pzt, Çar, Cum", rest: "1,5-2,5 dk", effort: "RIR 1-3, tekniği bozmadan",
+      plan: [
+        { title: "A günü", focus: "Bacak, göğüs, sırt", x: 1, ex: [
+          e("Leg press", 3, "10-12", "Bel pedden kalkmasın", "squat"), e("Makine chest press", 3, "8-12", "", "press"),
+          e("Makine pulldown", 3, "10-12", "", "vpull"), e("Oturarak leg curl", 2, "10-12", "", "legcurl"),
+          e("Makine lateral raise", 2, "12-15", "", "lateral"), e("Makine crunch", 2, "10-15", "", "abs")] },
+        { title: "B günü", focus: "Kalça, omuz, sırt", x: 1, ex: [
+          e("Makine hip thrust", 3, "10-12", "Üstte sık", "glute"), e("Makine omuz press", 3, "8-12", "", "ohp"),
+          e("Makine row", 3, "10-12", "Göğüs pede yaslı", "row"), e("Leg extension", 2, "12-15", "", "ext"),
+          e("Reverse pec deck", 2, "12-15", "", "rear"), e("Ayakta calf raise", 3, "10-15", "", "calf")] },
+        { title: "C günü", focus: "Bacak, göğüs, kol", x: 1, ex: [
+          e("Hack squat veya leg press", 3, "8-12", "", "squat"), e("Makine incline press", 3, "8-12", "", "press"),
+          e("Dar tutuş pulldown", 3, "10-12", "", "vpull"), e("Oturarak leg curl", 2, "10-12", "", "legcurl"),
+          e("Kablo curl", 2, "10-15", "", "curl"), e("Triceps pushdown", 2, "10-15", "", "tri"), e("Ayakta calf raise", 3, "10-15", "", "calf")] }
+      ]
+    },
+    {
+      id: "ust-alt-baslangic", name: "Üst / alt, 4 gün (başlangıç)", days: 4, level: "Yeni başlayan", forWho: "Dört günü olan, ilk yılındakiler",
+      summary: "Üst / alt düzeninin daha az setli, öğrenmesi kolay hali. Her bölge haftada iki kez; seanslar 45 dakika civarı.",
+      schedule: "Pzt üst, Sal alt, Per üst, Cum alt", rest: "Bileşik 2-3 dk, izole 1,5 dk", effort: "RIR 2 civarı, tekniği öğren",
+      plan: [
+        { title: "Üst 1", focus: "Göğüs, sırt, omuz", x: 1, ex: [
+          e("Makine chest press", 3, "8-12", "", "press"), e("Lat pulldown", 3, "8-12", "", "vpull"),
+          e("Göğüs destekli row", 2, "10-12", "", "row"), e("Lateral raise", 2, "12-15", "", "lateral"), e("Dambıl curl", 2, "10-12", "", "curl")] },
+        { title: "Alt 1", focus: "Quad, hamstring, kalf", x: 1, ex: [
+          e("Goblet squat veya leg press", 3, "8-12", "", "squat"), e("Oturarak leg curl", 3, "10-12", "", "legcurl"),
+          e("Ayakta calf raise", 3, "10-15", "", "calf"), e("Ters crunch", 2, "10-15", "", "abs")] },
+        { title: "Üst 2", focus: "Eğimli itiş, sırt, kol", x: 1, ex: [
+          e("Incline dambıl press", 3, "8-12", "", "press"), e("Oturarak kablo row", 3, "10-12", "", "row"),
+          e("Makine omuz press", 2, "8-12", "", "ohp"), e("Reverse pec deck", 2, "12-15", "", "rear"), e("Triceps pushdown", 2, "10-12", "", "tri")] },
+        { title: "Alt 2", focus: "Kalça, quad, karın", x: 1, ex: [
+          e("Dambıl Romanian deadlift", 3, "8-12", "", "hinge"), e("Leg extension", 2, "12-15", "", "ext"),
+          e("Makine hip thrust", 2, "10-12", "", "glute"), e("Ayakta calf raise", 3, "10-15", "", "calf"), e("Kablo crunch", 2, "10-15", "", "abs")] }
+      ]
+    },
+    {
+      id: "ppl-3-free", name: "İt / çek / bacak, 3 gün", days: 3, level: "Yeni başlayan", forWho: "Makine ağırlıklı çalışmak isteyenler",
+      summary: "Makine destekli, öğrenmesi kolay hareketler. Her kas haftada bir kez çalışır.",
+      caution: "Üç günün varsa genellikle tüm vücut programı daha iyi bir başlangıçtır; hareketleri daha sık tekrar edersin. Bu programı bölünmüş günleri seviyorsan seç.",
+      schedule: "Pzt it, Çar çek, Cum bacak", rest: "Bileşik 2-3 dk, izole 1,5-2 dk", effort: "Tüm setler RIR 1-2",
+      plan: [
+        { title: "İt", focus: "Göğüs, omuz, triceps", x: 1, ex: [
+          e("Makine incline press", 4, "6-10", "", "press"), e("Pec deck fly", 3, "8-12", "", "fly"), e("Makine omuz press", 3, "6-10", "", "ohp"),
+          e("Kablo lateral raise", 4, "10-15", "", "lateral"), e("Triceps pushdown", 3, "8-12", "", "tri")] },
+        { title: "Çek", focus: "Sırt, arka omuz, biceps", x: 1, ex: [
+          e("Göğüs destekli row", 4, "8-10", "", "row"), e("Geniş pulldown", 4, "8-12", "", "vpull"), e("Geniş kablo row", 3, "10-15", "Dirsekler yana", "wrow"),
+          e("Reverse pec deck", 3, "12-15", "", "rear"), e("Dambıl preacher curl", 3, "8-12", "", "curl"), e("Hammer curl", 2, "10-15", "", "hammer")] },
+        { title: "Bacak", focus: "Bacak, kalf, karın", x: 1, ex: [
+          e("Squat veya leg press", 4, "6-10", "", "squat"), e("Oturarak leg curl", 4, "8-12", "", "legcurl"), e("Leg extension", 3, "8-12", "", "ext"),
+          e("Back extension", 3, "12-15", "Kalçadan bükül", "back"), e("Calf raise (leg press'te)", 4, "10-15", "Diz düz", "calf"), e("Diz kaldırma", 4, "12-15", "", "abs")] }
       ]
     }
-  ],
+  ];
 
-  muscles: [
-    {
-      id: "quadriceps",
-      name: "Quadriceps",
-      volume: "12-18 set / hf",
-      freq: "Haftada 3+ gün tolere eder",
-      cm3: "~1800 cm³ (Vücudun en büyük kası)",
-      best: [
-        "Hack Squat: Gövdeyi dik tutar, omurga yükünü azaltır, tükenişi doğrudan quad'a verir.",
-        "Leg Extension (Koltuk En Geride): Çift eklemli Rectus Femoris için tek doğrudan çözüm.",
-        "Diz Dominant Leg Press / Smith Split Squat: Yüksek stabilitede ağır yükleme."
-      ],
-      avoid: [
-        "Çeyrek / yarım squat: Vastus gelişimini ve derin addüktör katkısını çöpe atar.",
-        "Leg Extension'da öne eğilmek: Rectus femoris boyunu kısaltır, verimi düşürür.",
-        "Savurarak Leg Extension yapmak: İzole diz yükünde ACL/ligament riski oluşturur."
-      ],
-      activeInsufficiency: "Rectus Femoris hem kalça hem diz ekleminden geçer. Squat ve Leg Press sırasında kalça ve diz aynı anda büküldüğü için boyu değişmez ve gelişimi neredeyse sıfırdır. Sırt pedi geriye yatırılmış Leg Extension (evde Reverse Nordic / Sissy Squat) şarttır."
+  // Ev: her yuva için ekipmana göre ilk uyan seçenek. need: gerekli ekipmanlar.
+  const h = (need, name, reps, note, id, video) => ({ need, name, reps, note, id, video });
+  const home = {
+    equip: [["dumbbell", "Ayarlanabilir dambıl"], ["bench", "Ayarlanabilir bench"], ["band", "Direnç bandı"], ["pullup", "Barfiks barı"], ["abroller", "Ab roller"]],
+    slots: {
+      quad: { p: "squat", sets: 3, opts: [
+        h(["dumbbell", "bench"], "Dambıl Bulgarian split squat", "8-10", "Arka ayak bench'te", "", "https://www.youtube.com/watch?v=SkNsa3eBwLA"),
+        h(["dumbbell"], "Goblet squat veya split squat", "8-12", "Topuk hafif yüksekte", "", "https://www.youtube.com/watch?v=Mu7aVOjEBdA"),
+        h([], "Çantayla split squat", "8-15", "Arka ayak yerde, çanta 5-15 kg", "split-bw", "https://www.youtube.com/watch?v=hXpGSa5HYqY")
+      ] },
+      rf: { p: "ext", sets: 2, opts: [
+        h(["band"], "Bant destekli reverse nordic", "8-12", "Bant inişte yardım eder", "rev-nordic", "https://www.youtube.com/watch?v=PvJDjcfZe1c"),
+        h([], "Reverse nordic", "6-12", "Dizler yumuşak zeminde, gidebildiğin kadar", "rev-nordic", "https://www.youtube.com/watch?v=PvJDjcfZe1c")
+      ] },
+      hinge: { p: "hinge", sets: 3, opts: [
+        h(["dumbbell"], "Dambıl Romanian deadlift", "8-12", "Kalçayı geriye it", "", "https://www.youtube.com/watch?v=hQgFixeXdZo"),
+        h(["band"], "Bantla Romanian deadlift", "12-20", "Bandı kısa tut", "", "https://www.youtube.com/watch?v=NaKsZos0bIY"),
+        h([], "Çantayla tek bacak Romanian deadlift", "10-15", "Duvardan destek al", "sl-rdl", "https://www.youtube.com/watch?v=JQZqPsmeesc")
+      ] },
+      legcurl: { p: "legcurl", sets: 3, opts: [
+        h([], "Havluyla kayan leg curl", "6-12", "Kaygan zemin, kalça yukarıda", "slide-lc", "https://www.youtube.com/watch?v=kkkTfzi2gj4")
+      ] },
+      push: { p: "press", sets: 3, opts: [
+        h(["dumbbell", "bench"], "Incline dambıl press", "8-12", "Bench 30 derece", "", "https://www.youtube.com/watch?v=_NrQUYg7Nlc"),
+        h(["dumbbell"], "Dambıl üstünde derin şınav", "8-15", "Dambıllar yuvarlanmasın, altıgen olsun", "pushup", "https://www.youtube.com/watch?v=Yj469b23S70"),
+        h(["band"], "Bant dirençli şınav", "8-15", "Bant sırttan geçer", "pushup", "https://www.youtube.com/watch?v=8cTohcawjCM"),
+        h([], "Çantalı derin şınav", "6-15", "Eller iki kalın kitapta", "pushup", "https://www.youtube.com/watch?v=Yj469b23S70")
+      ] },
+      push2: { p: "press", sets: 3, opts: [
+        h(["dumbbell", "bench"], "Düz dambıl press", "10-12", "", "", "https://www.youtube.com/watch?v=O7ECGhZj_Hc"),
+        h(["dumbbell"], "Yerde dambıl press", "10-15", "", "", "https://www.youtube.com/watch?v=Bx4QPVH-J1g"),
+        h(["band"], "Bant dirençli şınav", "10-15", "", "pushup", "https://www.youtube.com/watch?v=8cTohcawjCM"),
+        h([], "Ayaklar yüksekte şınav", "8-20", "", "decl-push", "https://www.youtube.com/watch?v=5QFjmotLfW4")
+      ] },
+      vpull: { p: "vpull", sets: 3, opts: [
+        h(["pullup"], "Barfiks", "5-10", "Gerekirse bant desteğiyle", "", "https://www.youtube.com/watch?v=eGo4IYlbE5g"),
+        h(["band"], "Kapı ankrajlı bant pulldown", "10-20", "Ankrajı kapının menteşe tarafına kur", "", "https://www.youtube.com/watch?v=wNWP0HBmaqM"),
+        h(["dumbbell"], "Dambıl pullover", "10-15", "Yerde veya bench'te", "", "https://www.youtube.com/watch?v=jQjWlIwG4sI"),
+        h([], "Yüzüstü havlu çekişi", "10-15", "Havluyu gergin tut, dirsekleri kaburgaya çek", "towel-pd", "https://www.youtube.com/watch?v=GO7aJNPqHKA")
+      ] },
+      row: { p: "row", sets: 3, opts: [
+        h(["dumbbell", "bench"], "Göğüs destekli dambıl row", "8-12", "", "", "https://www.youtube.com/watch?v=ro2vfHfD0DQ"),
+        h(["dumbbell"], "Tek kol dambıl row", "8-12", "Serbest el destekte", "", "https://www.youtube.com/watch?v=dFzUjzfih7k"),
+        h(["band"], "Oturarak bant row", "12-20", "", "", "https://www.youtube.com/watch?v=ovn27-bSHj4"),
+        h([], "Çantayla tek kol row", "10-20", "Serbest el dizinde, sırt düz", "bag-row", "https://www.youtube.com/watch?v=dFzUjzfih7k")
+      ] },
+      lateral: { p: "lateral", sets: 3, opts: [
+        h(["dumbbell"], "Dambıl lateral raise", "12-15", "", "", "https://www.youtube.com/watch?v=PzsMitRdI_8"),
+        h(["band"], "Bant lateral raise", "12-20", "", "", "https://www.youtube.com/watch?v=yfNg5sFndbw"),
+        h([], "Su şişesiyle lateral raise", "15-25", "1,5-5 litre", "bag-lat", "https://www.youtube.com/watch?v=PzsMitRdI_8")
+      ] },
+      rear: { p: "rear", sets: 3, opts: [
+        h(["band"], "Bant pull-apart", "15-20", "", "", "https://www.youtube.com/watch?v=eZwnwWMkEL4"),
+        h(["dumbbell"], "Eğilerek reverse fly", "12-15", "Gövde yere yakın paralel", "", "https://www.youtube.com/watch?v=3MKmYlhxgOo"),
+        h([], "Su şişesiyle reverse fly", "15-25", "", "", "https://www.youtube.com/watch?v=3MKmYlhxgOo")
+      ] },
+      biceps: { p: "curl", sets: 3, opts: [
+        h(["dumbbell", "bench"], "Incline dambıl curl", "8-12", "", "", "https://www.youtube.com/watch?v=aG7CXiKxepw"),
+        h(["dumbbell"], "Dambıl curl", "8-12", "", "db-curl", "https://www.youtube.com/watch?v=6DeLZ6cbgWQ"),
+        h(["band"], "Bant curl", "10-20", "", "", "https://www.youtube.com/watch?v=G-rS3GFslts"),
+        h(["pullup"], "Dar chin-up", "5-10", "", "", "https://www.youtube.com/watch?v=e1YSApl-QcM"),
+        h([], "Çantayla curl", "10-20", "", "bag-curl", "https://www.youtube.com/watch?v=6DeLZ6cbgWQ")
+      ] },
+      triceps: { p: "tri", sets: 3, opts: [
+        h(["dumbbell"], "Baş üstü dambıl extension", "8-12", "", "", "https://www.youtube.com/watch?v=-Vyt2QdsR7E"),
+        h(["band"], "Baş üstü bant extension", "10-20", "", "", "https://www.youtube.com/watch?v=8-q04odgg4M"),
+        h([], "Elmas şınav", "6-15", "Dirsekler gövdeye yakın", "diamond", "https://www.youtube.com/watch?v=kGhDnFwMY3E")
+      ] },
+      calf: { p: "calf", sets: 4, opts: [
+        h(["dumbbell"], "Dambılla tek bacak calf raise", "10-15", "Basamakta, diz düz", "calf-bw", "https://www.youtube.com/watch?v=ElcvJ0kjt6c"),
+        h([], "Tek bacak calf raise", "12-25", "Basamakta, diz düz", "calf-bw", "https://www.youtube.com/watch?v=ElcvJ0kjt6c")
+      ] },
+      abs: { p: "abs", sets: 3, opts: [
+        h(["abroller"], "Ab roller", "6-15", "Bel çukurlaşmasın", "", "https://www.youtube.com/watch?v=A3uK5TPzHq8"),
+        h(["pullup"], "Asılı diz kaldırma", "8-15", "Pelvisi kıvır", "", "https://www.youtube.com/watch?v=l7OroezzX9k"),
+        h([], "Ters crunch", "10-20", "", "rev-crunch", "https://www.youtube.com/watch?v=XY8KzdDcMFg")
+      ] }
     },
-    {
-      id: "hamstring",
-      name: "Hamstring",
-      volume: "6-10 set / hf",
-      freq: "Maks. 2 gün / hf (kolay hasar alır)",
-      cm3: "~600-724 cm³",
-      best: [
-        "Seated Leg Curl: Kalça fleksiyonda olduğu için kas en uzun boyda çalışır; Lying Leg Curl'den bilimsel olarak üstündür.",
-        "Tek Bacak 45° Back Extension: Diz oynamadan, bel yormadan üst hamstringi izole eder.",
-        "Romanian Deadlift (RDL) / Stiff-Leg Deadlift / Nordic Curl."
-      ],
-      avoid: [
-        "Squat ve Leg Press'e güvenmek: Çift eklemli aktif yetersizlik nedeniyle hamstring sıfır büyür.",
-        "Haftada 15+ set yüklemek: Hamstring kas hasarına çok yatkındır, toparlanmayı bozar.",
-        "Seated Leg Curl'de ayak parmaklarını salmak: Dorsifleksiyon (kendine çekmek) kuvveti artırır."
-      ],
-      activeInsufficiency: "Hamstring kalça ekstansiyonu ve diz fleksiyonu yapar. Squat'ta bir uçtan uzarken diğerinden kısalır. Tam gelişim için hem bir diz fleksiyonu (Seated Leg Curl) hem bir kalça ekstansiyonu (RDL / Back Extension) gerekir."
-    },
-    {
-      id: "glutes",
-      name: "Glute & Addüktör",
-      volume: "8-12 set / hf",
-      freq: "Haftada 2-3 gün (öncelikliyse 16-20 set)",
-      cm3: "Glute ~1300 cm³ · Addüktör ~700 cm³",
-      best: [
-        "Barbell Glute Bridge / Smith Hip Thrust: Kısa ROM'da kalça kilitlenmesi (lockout) en yüksek izolasyonu verir.",
-        "Kalça Odaklı 45° Back Extension (Ped aşağıda, üst sırt hafif kambur).",
-        "Step-Up / Reverse Lunge (uzun boy) + Ayakta Hip Abduction (Gluteus Medius).",
-        "Addüktörler için: Derin Squat, Sumo Deadlift ve Seated Adduction Makinesi (4-8 set)."
-      ],
-      avoid: [
-        "Sadece yarı squat ile kalça beklemek: Addüktör ve kalça tam derinlikte devreye girer.",
-        "Back Extension'da tepede aşırı bel kırmak (hiperekstansiyon): Faset eklemleri sıkıştırır."
-      ],
-      activeInsufficiency: "Adductor Magnus kalça bükülüyken gizli bir kalça ekstansörü gibi çalışır (~700 cm³ hacimle ihmal edilen dev kas). Gluteus Medius ise kalça dikken (ayakta abdüksiyon) en iyi izole edilir."
-    },
-    {
-      id: "calves",
-      name: "Kalf (Calves)",
-      volume: "12-16 set / hf",
-      freq: "Haftada 3+ gün (kolay hasar almaz)",
-      cm3: "~850 cm³",
-      best: [
-        "Standing / Smith Machine / Leg Press Calf Raise (Dizler Tam Kilitli): Gastrocnemius için ~6 kat daha verimli.",
-        "Seated Calf Raise: Sadece alttaki tek eklemli Soleus başı için ikincil ekleme."
-      ],
-      avoid: [
-        "Sadece Seated Calf Raise yapmak: Diz bükülü olduğu için Gastrocnemius aktif yetersizliğe düşer.",
-        "Altta esnetmeden tepede zıplamak: En kritik büyüme uyarısı alt noktadaki tam esnemede oluşur."
-      ],
-      activeInsufficiency: "Gastrocnemius hem diz hem ayak bileğinden geçer. Oturarak kalf çalışıldığında diz bükülü olduğu için kas gevşer ve neredeyse hiç çalışmaz. Dizler kilitli çalışmak zorunludur."
-    },
-    {
-      id: "abs",
-      name: "Karın & Oblik",
-      volume: "15-20 set / hf",
-      freq: "Haftada 2-3 gün (2/3 Rectus, 1/3 Oblik)",
-      cm3: "Tip 1/Tip 2 oranı dengeli (%50/%50)",
-      best: [
-        "Machine Crunch / Bacak Arası Sağlık Toplu Cable Rope Crunch (Üst Karın).",
-        "Ab Roller / Ab Wheel: Öne uzandıkça hem kas boyu hem kaldıraç kolu artar (kusursuz kuvvet eğrisi).",
-        "Dragon Fly / Pelvis Döndüren Hanging Leg Raise (Alt Karın).",
-        "Cable Chop (Oblik rotasyon) ve Pallof Press (Anti-rotasyon, uzaktaki elle tutarak)."
-      ],
-      avoid: [
-        "5 dakikalık kardiyo tarzı 500 tekrarlı rutinler: Karın diğer kaslar gibi ağırlıklı progresif yükleme ister.",
-        "Kalçayı büküp bacak sallamak: Karın yerine hip fleksörleri çalıştırır.",
-        "İki elde ağırlıkla Side Bend: İki el birbirini dengeler ve quadratus lumborum'u zorlar."
-      ],
-      activeInsufficiency: "Bölgesel yağ yakımı bilimsel olarak imkansızdır. Karın kaslarının görünürlük eşiği erkeklerde ~%20 altı, kadınlarda ~%27-28 altıdır; derinlik için omurga fleksiyonuyla ağırlıklı çalışılmalıdır."
-    },
-    {
-      id: "chest",
-      name: "Göğüs (Pectorals)",
-      volume: "10-14 set / hf",
-      freq: "Haftada 2 gün (hasara yatkındır)",
-      cm3: "~260-300 cm³",
-      best: [
-        "Low Incline Smith / Machine Press (30-45°): Yüksek stabilitede üst göğüs (clavicular baş).",
-        "Machine Chest Press / Tam ROM Barbell Bench Press: Orta ve alt göğüs ana kütlesi.",
-        "Pec Deck Fly: Triceps yorgunluğu olmadan en stabil göğüs izolasyonu."
-      ],
-      avoid: [
-        "Ayakta dengesiz Cable Crossover ve tepe sıkıştırma: Göğüs uzun sarkomer yapısındadır, kısa boyda büyüme zayıftır.",
-        "Decline Bench Press: Modern verilerde gereksiz ve terk edilmiş.",
-        "Tek seansta 15-25 set göğüs: Aşırı kas hasarı ve çöp hacim."
-      ],
-      activeInsufficiency: "Göğüs kasları uzun boyda (esnerken) yüksek mekanik gerilime en iyi yanıt veren kaslardandır. Yarım bench press veya kolları birbirinin üzerinden geçirip sıkmak hipertrofi açısından zaman kaybıdır."
-    },
-    {
-      id: "lats",
-      name: "Lat & Sırt",
-      volume: "12-16 set / hf",
-      freq: "Haftada 2-3 gün (Rotator: 6-10 set)",
-      cm3: "Lat + Teres ~244-300 cm³",
-      best: [
-        "Wide Grip Lat Pulldown / Machine Pulldown / Ağırlıklı Barfiks (Addüksiyon → alt/yan lat).",
-        "Close/Neutral Chest-Supported Machine Row (Omuz Ekstansiyonu → üst lat, dirsek kalçaya yakın).",
-        "Cable Pullover (Kol/bilek limitini aşan izole lat).",
-        "Seated Face Pull / Eksternal Rotasyon (İhmal edilen Infraspinatus & Teres Minor için)."
-      ],
-      avoid: [
-        "Strap kullanmamak: Tutuş/önkol sırttan önce tükenirse lat yüksek eşikli liflere ulaşamaz.",
-        "Ayakta dengesiz Dumbbell Row ve Cheat Barbell Row: Göğüs destekli makineler varken stabilite kaybıdır.",
-        "Lat çekişinde bilek büküp omuzları yukarı çekmek (shrug): Yükü brachioradialis ve trapeze kaçırır."
-      ],
-      activeInsufficiency: "Programda 1 addüksiyon (geniş üstten çekiş) + 1 ekstansiyon (dar yatay/dikey çekiş) tüm lat yelpazesini kapatır. Baş üstü 120° üzeri açıda lat kaldıracı azaldığından hafif açılı çekiş daha verimlidir."
-    },
-    {
-      id: "traps",
-      name: "Trapez & Üst Sırt",
-      volume: "6-10 direkt set / hf",
-      freq: "Haftada 2 gün (sırtla birleşik)",
-      cm3: "Üst (boyun) · Orta (ana kütle) · Alt",
-      best: [
-        "Geniş Tutuş Göğüs Destekli / T-Bar Row (Dirsekler yana açık, kürek kemiklerini tam salıp çekme).",
-        "Kelso Shrug (Incline benche yaslı kürek kemiği retraksiyonu) ve Geniş Tutuş Smith Machine Shrug.",
-        "15° Incline Dumbbell Y-Raise (Alt trapez)."
-      ],
-      avoid: [
-        "Dumbbell Shrug: Ağırlaştıkça tutuş ve dambıl ağırlığı yetersiz kalır.",
-        "Hızlı zıplayarak ego shrug yapmak: Tam salma ve kontrollü çekiş şarttır."
-      ],
-      activeInsufficiency: "Halk arasında 'üst trapez' sanılan ana kütle lif yönü gereği aslında orta trapezdir. Gerçek üst trapez bir boyun kasıdır ve kas hasarına daha yatkındır."
-    },
-    {
-      id: "shoulders",
-      name: "Omuz (Deltoids)",
-      volume: "6-10 direkt set / hf",
-      freq: "Haftada 2-3 gün (yan & arka odak)",
-      cm3: "~376-400 cm³ (Üst gövdenin en büyüğü)",
-      best: [
-        "Chest-Supported Machine / DB Lateral Raise ve Cable Lateral Raise (Yan omuz genişliği).",
-        "Power Lateral Raise + Tepe Statik Tutuş (İleri seviye plato aşımı).",
-        "Reverse Pec Deck / Incline Bench DB Reverse Fly (Arka omuz).",
-        "High Incline Smith/Barbell Overhead Press (70-80°; ön omuz preslerden zaten çalıştığı için ikincil)."
-      ],
-      avoid: [
-        "Arnold Press: Gereksiz döndürme; yan omuzdan çok üst göğüs çalıştırır.",
-        "Lateral Raise'de 'elindekini dök / serçe parmak yukarı' (internal rotasyon): Omuz sıkışması riski!"
-      ],
-      activeInsufficiency: "Deltoid üst gövdenin en büyük kasıdır. Ön omuz tüm göğüs preslerinde yoğun çalıştığı için ekstra front raise genelde gereksizdir; eforun çoğu yan ve arka omuza ayrılmalıdır."
-    },
-    {
-      id: "biceps",
-      name: "Biceps & Önkol",
-      volume: "6-10 direkt set / hf",
-      freq: "Haftada 2 gün (çekişler hariç)",
-      cm3: "~300-400 cm³ (Brachialis + Brachioradialis dahil)",
-      best: [
-        "Preacher / Scott Curl: En zor nokta kasın uzun-orta boyundadır, sıfır hile.",
-        "Incline Dumbbell Curl (50-60°): Omuz ekstansiyonuyla tam esneme + tam bilek süpinasyonu.",
-        "Cable Face Away Curl ve Düz Barbell Curl.",
-        "Hammer Curl / Reverse Curl: Brachialis ve Brachioradialis kalınlığı için (biceps setinden sayılmaz)."
-      ],
-      avoid: [
-        "Z-Bar Curl'e tek hareket olarak güvenmek: Ne tam süpinasyon ne tam nötr, araya kaçar.",
-        "Concentration Curl: Ağır progresif yüklemeye uygun değildir."
-      ],
-      activeInsufficiency: "Biceps'in uzun ve kısa başı izole edilemez; ana görevleri dirsek fleksiyonu ve bilek süpinasyonudur. Sırt çekişleri bicepsi bir miktar büyütse de direkt curl şarttır."
-    },
-    {
-      id: "triceps",
-      name: "Triceps",
-      volume: "4-8 direkt set / hf",
-      freq: "Haftada 2 gün (hasara çok yatkın)",
-      cm3: "~237-300+ cm³",
-      best: [
-        "Cable Overhead Extension (Hafif açılı düz bar): Long head'i uzun boyda izole eder.",
-        "Single-Arm Supinated Pushdown / Düz Bar & Uzun Halat Pushdown (Omuz sabit).",
-        "Smith Machine Nose Crusher / Dumbbell Skull Crusher."
-      ],
-      avoid: [
-        "Bench Press'in tüm tricepsi büyüttüğünü sanmak: Long head neredeyse hiç çalışmaz.",
-        "V-Bar Pushdown: Düz bar ve halat arasında kalır.",
-        "Aşırı set yüklemek: Kas hasarı yüksek olduğu için göğüs/omuz pres performansını düşürür."
-      ],
-      activeInsufficiency: "Triceps Long Head iki eklemden (omuz + dirsek) geçtiği için Bench Press ve Dips'te aktif yetersizliğe düşer. En güvenli pratik: 1 başüstü (Overhead/Skull Crusher) + 1 vücut yanında (Pushdown) hareket kombinlemek."
+    splits: {
+      3: { title: "3 gün tüm vücut", schedule: "1. hafta A-B-A, 2. hafta B-A-B", plan: [
+        { title: "A günü", x: 1.5, s: ["quad", "push", "vpull", "legcurl", "lateral", "biceps", "calf"] },
+        { title: "B günü", x: 1.5, s: ["hinge", "push2", "row", "rf", "rear", "triceps", "abs"] }] },
+      4: { title: "4 gün üst / alt", schedule: "Pzt üst, Sal alt, Per üst, Cum alt", plan: [
+        { title: "Üst 1", x: 1, s: ["push", "row", "push2", "lateral", "triceps", "biceps"] },
+        { title: "Alt 1", x: 1, s: ["quad", "legcurl", "rf", "calf", "abs"] },
+        { title: "Üst 2", x: 1, s: ["vpull", "push", "row", "rear", "lateral", "biceps", "triceps"] },
+        { title: "Alt 2", x: 1, s: ["hinge", "quad", "legcurl", "calf", "abs"] }] }
     }
-  ],
+  };
 
-  supplements: [
-    { name: "Kreatin Monohidrat", tier: "5-star", badge: "5 Yıldız · Temel", desc: "100 yıllık literatürle kas gelişimini ~1/3 hızlandırır, yılda +1.5 kg yağsız kütle desteği verir. Sağlıklı bireylerde böbrek hasarı veya saç dökülmesi kanıtlanmamıştır.", dose: "Her gün 3-5 g (yükleme gereksiz, zamanlama önemsiz)" },
-    { name: "D Vitamini", tier: "5-star", badge: "5 Yıldız · Temel", desc: "Toplumda çok yaygın eksiktir. Eksikliği giderildiğinde testosteronu, bağışıklığı, ruh halini ve ağrı/toparlanma verilerini anlamlı iyileştirir.", dose: "Kan tahliline göre 2.000-5.000 IU / gün" },
-    { name: "Whey Protein Tozu", tier: "5-star", badge: "5 Yıldız · Pratik", desc: "Zorunlu değildir ancak günlük 1.6-2.2 g/kg protein hedefini düşük kalori ve yüksek fiyat-performansla tamamlamayı kolaylaştırır.", dose: "İhtiyaca göre günde 1-2 ölçek" },
-    { name: "Kafein", tier: "5-star", badge: "5 Yıldız · Performans", desc: "En güçlü yasal performans artırıcı; odaklanmayı, yüksek eşikli lif katılımını ve yağ oksidasyonunu destekler. Uyku için öğleden sonra alınmaz.", dose: "3-6 mg / kg (antrenmandan 30-45 dk önce)" },
-    { name: "Omega-3 (EPA/DHA)", tier: "5-star", badge: "5 Yıldız · Sağlık", desc: "Haftada düzenli yağlı balık tüketmeyenlerde Omega-6 dengesizliğini ve sistemik inflamasyonu azaltır; eklem ve damar sağlığını korur.", dose: "Günde 1.000-2.000 mg toplam EPA+DHA" },
-    { name: "ZMA (Çinko + Magnezyum)", tier: "5-star", badge: "5 Yıldız · Toparlanma", desc: "Çinko eksikse testosteronu normal aralığa çeker; magnezyum uyku kalitesi ve kas gevşemesine destek olur.", dose: "Yatmadan 30-60 dk önce aç karnına" },
-    { name: "Sitrülin Malat", tier: "4-star", badge: "4 Yıldız · İhtiyaca Göre", desc: "Nitrik oksit ve kan akışını oral arjininden daha iyi artırır; antrenman dayanıklılığı ve pump desteği verir.", dose: "Antrenman öncesi 6-8 g" },
-    { name: "Kolajen (Tip 1+2+3)", tier: "4-star", badge: "4 Yıldız · Eklem/Cilt", desc: "Kas geliştirmez ancak tendon, eklem ve cilt sağlığı için özellikle diyet ve yüksek yük dönemlerinde destekleyicidir.", dose: "Günde 10-15 g (Tip 1-2-3 kompleks)" },
-    { name: "Melatonin", tier: "4-star", badge: "4 Yıldız · Uyku", desc: "Uykuyu doğrudan derinleştirmese de sirkadiyen dalışı kolaylaştırır; bağımlılık yapmaz ve negatif geri bildirimi yoktur.", dose: "Yatmadan 30 dk önce <= 5 mg" },
-    { name: "Ashwagandha", tier: "4-star", badge: "4 Yıldız · Stres", desc: "Kronik stres ve kortizolü düşürerek uykuya ve toparlanmaya yardım eder; mucizevi testosteron artışı beklenmemelidir.", dose: "Standardize ekstre 300-600 mg / gün" },
-    { name: "Testosteron Boosterlar", tier: "trap", badge: "Para Tuzağı · Alma", desc: "Tribulus, azgın keçi otu, ginseng gibi bitkisel karışımlar testosteronu kas geliştirecek düzeyde artırmaz. 1 numaralı pazarlama tuzağıdır.", dose: "0 g · Paranı uykuya ve D vitaminine yatır" },
-    { name: "BCAA", tier: "trap", badge: "Para Tuzağı · Alma", desc: "Günlük yeterli protein veya whey alıyorsanız kas protein sentezi açısından sıfır ekstra fayda sağlar.", dose: "0 g · Yerine Whey veya gerekirse EAA" },
-    { name: "L-Karnitin & CLA", tier: "trap", badge: "Para Tuzağı · Alma", desc: "Sağlıklı, yeterli protein alan bireylerde bilimsel çalışmalarda ekstra yağ yakımı neredeyse sıfırdır.", dose: "0 g · Kalori açığı ve günlük adım" },
-    { name: "Glutamin", tier: "trap", badge: "Para Tuzağı · Alma", desc: "Vücutta en bol bulunan aminoasittir; ağır ameliyat/yanık tedavisi dışında sağlıklı sporcuda kas gelişimine katkısı yoktur.", dose: "0 g · Yeterli protein yeterli" },
-    { name: "Yüksek Doz C Vitamini", tier: "trap", badge: "Stratejik · Yıl Boyu Alma", desc: "Günlük ihtiyaç ~100 mg'dır. Yıl boyu 500-2000 mg almak antrenmanın hipertrofi için gereken oksidatif adaptasyonunu baskılar.", dose: "Sadece hasta olunan 1 haftada artır" }
-  ],
+  // ---------- Program oluşturucu ----------
+  // Hareket kategorileri. c: bileşik (true) ise dinlenme 2-3 dk, izole 1,5-2 dk varsayılır.
+  const cats = {
+    yatay: { name: "Yatay itiş", p: "press", c: true }, egimli: { name: "Eğimli itiş", p: "press", c: true }, dikeyit: { name: "Omuz press", p: "ohp", c: true },
+    fly: { name: "Göğüs izole", p: "fly" }, dikeycek: { name: "Dikey çekiş", p: "vpull", c: true }, yataycek: { name: "Yatay çekiş", p: "row", c: true },
+    latiz: { name: "Lat izole", p: "pullover" }, yan: { name: "Yan omuz", p: "lateral" }, arka: { name: "Arka omuz", p: "rear" }, trap: { name: "Trapez", p: "shrug" },
+    diz: { name: "Diz baskın (squat)", p: "squat", c: true }, quad: { name: "Quad izole", p: "ext" }, mentese: { name: "Kalça menteşe", p: "hinge", c: true },
+    legcurl: { name: "Leg curl", p: "legcurl" }, kalca: { name: "Kalça", p: "glute" }, kalf: { name: "Kalf", p: "calf" },
+    biceps: { name: "Biceps", p: "curl" }, triceps: { name: "Triceps", p: "tri" }, karin: { name: "Karın", p: "abs" }, onkol: { name: "Önkol", p: "fore" }
+  };
+  const equip = [["bar", "Barbell"], ["dambil", "Dambıl ve bench"], ["makine", "Makine ve smith"], ["kablo", "Kablo istasyonu"], ["ara", "Barfiks barı, paralel bar, ab roller"], ["vucut", "Vücut ağırlığı (ekipmansız)"]];
+  // x(id, ad, kategori, kalıp, ekipman, tekrar, not)
+  const x = (id, name, cat, p, eq, reps, note = "") => ({ id, name, cat, p, eq, reps, note });
+  const lib = [
+    x("bench", "Bench press", "yatay", "press", "bar", "5-8", "Göğüste kontrollü iniş"),
+    x("db-bench", "Düz dambıl press", "yatay", "press", "dambil", "8-12", "Altta göğüs esnesin"),
+    x("m-chest", "Makine chest press", "yatay", "press", "makine", "8-12", "Esnemede kontrol"),
+    x("smith-bench", "Smith bench press", "yatay", "press", "makine", "6-10", ""),
+    x("pushup", "Derin şınav", "yatay", "press", "vucut", "8-20", "Eller yükseltilmiş, göğüs tam insin"),
+    x("dips", "Paralel bar dips", "yatay", "press", "ara", "6-12", "Gövde hafif öne eğik"),
+    x("inc-bench", "Incline bench press", "egimli", "press", "bar", "6-10", "Bench 30 derece civarı"),
+    x("inc-db", "Incline dambıl press", "egimli", "press", "dambil", "8-12", "Bench 30 derece civarı"),
+    x("inc-smith", "Incline smith press", "egimli", "press", "makine", "6-10", "Bench 30 derece civarı"),
+    x("m-inc", "Makine incline press", "egimli", "press", "makine", "8-12", ""),
+    x("decl-push", "Ayaklar yüksekte şınav", "egimli", "press", "vucut", "8-20", ""),
+    x("ohp", "Ayakta overhead press", "dikeyit", "ohp", "bar", "5-8", "Kalçayı sık, beli bükme"),
+    x("db-ohp", "Oturarak dambıl omuz press", "dikeyit", "ohp", "dambil", "8-12", "Bench 70-80 derece"),
+    x("m-ohp", "Makine omuz press", "dikeyit", "ohp", "makine", "8-12", ""),
+    x("pike", "Pike şınav", "dikeyit", "ohp", "vucut", "6-15", "Ayaklar yükseldikçe zorlaşır"),
+    x("pecdeck", "Pec deck fly", "fly", "fly", "makine", "10-15", "Esnemede kontrol"),
+    x("cable-fly", "Kablo fly", "fly", "fly", "kablo", "10-15", "Makaralar omuz hizasında"),
+    x("bw-fly", "Geniş tutuşlu derin şınav", "fly", "fly", "vucut", "8-20", "Eller omuzdan geniş, göğüs esnesin"),
+    x("db-fly", "Dambıl fly", "fly", "fly", "dambil", "10-15", "Dirsekler hafif bükük"),
+    x("towel-pd", "Yüzüstü havlu çekişi", "dikeycek", "vpull", "vucut", "10-15", "Havluyu gergin tut, dirsekleri kaburgaya çek"),
+    x("pullup", "Barfiks", "dikeycek", "vpull", "ara", "5-10", "Altta tam açıl; gerekirse bant desteği"),
+    x("chinup", "Chin-up", "dikeycek", "vpull", "ara", "5-10", "Avuç içi sana dönük"),
+    x("lpd-wide", "Geniş lat pulldown", "dikeycek", "vpull", "kablo", "8-12", "Dirsekleri kalçaya doğru çek"),
+    x("lpd-close", "Dar / nötr tutuş pulldown", "dikeycek", "vpull", "kablo", "8-12", ""),
+    x("lpd-single", "Tek kol kablo pulldown", "dikeycek", "vpull", "kablo", "10-15", "Kolu gövdeye yaklaştır"),
+    x("m-pulldown", "Makine pulldown", "dikeycek", "vpull", "makine", "8-12", ""),
+    x("csr-db", "Göğüs destekli dambıl row", "yataycek", "row", "dambil", "8-12", "Gövde pede yaslı"),
+    x("db-row", "Tek kol dambıl row", "yataycek", "row", "dambil", "8-12", "Serbest el destekte, dirsek kalçaya"),
+    x("bb-row", "Barbell row", "yataycek", "row", "bar", "6-10", "Gövde sabit, zıplatma"),
+    x("tbar-wide", "T-bar row, geniş tutuş", "yataycek", "wrow", "bar", "8-12", "Dirsekler yana"),
+    x("cable-row", "Oturarak kablo row", "yataycek", "row", "kablo", "8-12", "Dirsek yakın"),
+    x("cable-row-w", "Geniş kablo row", "yataycek", "wrow", "kablo", "10-15", "Dirsekler yana açık"),
+    x("m-row", "Makine row (göğüs destekli)", "yataycek", "row", "makine", "8-12", "Kayış kullanabilirsin"),
+    x("bag-row", "Çantayla tek kol row", "yataycek", "row", "vucut", "10-20", "Serbest el dizinde, sırt düz"),
+    x("inv-row", "Ters row", "yataycek", "row", "ara", "6-15", "Ayaklar uzaklaştıkça zorlaşır"),
+    x("cable-po", "Kablo pullover", "latiz", "pullover", "kablo", "10-15", "Kollar hafif bükük, yukarıda esnet"),
+    x("db-po", "Dambıl pullover", "latiz", "pullover", "dambil", "10-15", ""),
+    x("bag-po", "Çantayla pullover (yerde)", "latiz", "pullover", "vucut", "12-20", "Sırt yerde, çantayı baş arkasına indir"),
+    x("m-po", "Makine pullover", "latiz", "pullover", "makine", "10-15", ""),
+    x("db-lat", "Dambıl lateral raise", "yan", "lateral", "dambil", "12-20", "Savurmadan, kollar hafif önde"),
+    x("cable-lat", "Kablo lateral raise", "yan", "lateral", "kablo", "12-20", "Makara bilek hizasında"),
+    x("m-lat", "Makine lateral raise", "yan", "lateral", "makine", "12-20", ""),
+    x("bag-lat", "Çanta ya da su şişesiyle lateral raise", "yan", "lateral", "vucut", "15-25", "1,5-5 litre şişe yeterli"),
+    x("cs-lat", "Göğüs destekli lateral raise", "yan", "lateral", "dambil", "12-20", "Eğimli bench'e yaslı"),
+    x("rev-pec", "Reverse pec deck", "arka", "rear", "makine", "12-20", "Kolları dışa aç"),
+    x("facepull", "Face pull", "arka", "rear", "kablo", "12-20", ""),
+    x("cable-rf", "Kablo reverse fly", "arka", "rear", "kablo", "12-20", ""),
+    x("prone-yt", "Yüzüstü Y-T kaldırma", "arka", "rear", "vucut", "10-15", "Başparmaklar yukarı, kürek kemiklerini sık"),
+    x("db-rf", "Eğilerek dambıl reverse fly", "arka", "rear", "dambil", "12-20", "Gövde yere yakın paralel"),
+    x("db-shrug", "Dambıl shrug", "trap", "shrug", "dambil", "10-15", "Üstte 1 sn bekle"),
+    x("bb-shrug", "Barbell shrug", "trap", "shrug", "bar", "8-12", ""),
+    x("bag-shrug", "Çantayla shrug", "trap", "shrug", "vucut", "12-20", "Üstte 1 sn bekle"),
+    x("kelso", "Kelso shrug", "trap", "shrug", "makine", "10-15", "Göğüs pede yaslı, kürek kemiklerini sık"),
+    x("squat", "Back squat", "diz", "squat", "bar", "5-8", "Kontrol edebildiğin en derin nokta"),
+    x("front-sq", "Front squat", "diz", "squat", "bar", "5-8", "Gövde dik"),
+    x("hack", "Hack squat", "diz", "squat", "makine", "6-10", "Tam derinlik"),
+    x("legpress", "Leg press", "diz", "squat", "makine", "8-12", "Bel pedden kalkmasın"),
+    x("smith-sq", "Smith squat", "diz", "squat", "makine", "6-10", ""),
+    x("goblet", "Goblet squat", "diz", "squat", "dambil", "8-15", "Topuk hafif yüksekte"),
+    x("bss", "Bulgarian split squat", "diz", "squat", "dambil", "8-12", "Arka ayak bench'te"),
+    x("split-bw", "Split squat (vücut ağırlığı)", "diz", "squat", "vucut", "10-20", ""),
+    x("legext", "Leg extension", "quad", "ext", "makine", "10-15", "Sırtlığı geriye al"),
+    x("rev-nordic", "Reverse nordic", "quad", "ext", "vucut", "6-12", "Dizler yumuşak zeminde"),
+    x("sissy", "Sissy squat", "quad", "ext", "vucut", "8-15", "Destek tutarak"),
+    x("rdl", "Romanian deadlift", "mentese", "hinge", "bar", "6-10", "Kalçayı geriye it, sırt düz"),
+    x("db-rdl", "Dambıl Romanian deadlift", "mentese", "hinge", "dambil", "8-12", ""),
+    x("sldl", "Stiff-leg deadlift", "mentese", "hinge", "bar", "6-10", ""),
+    x("deadlift", "Deadlift", "mentese", "hinge", "bar", "3-6", "Bar bacağa yakın"),
+    x("sl-rdl", "Tek bacak Romanian deadlift", "mentese", "hinge", "vucut", "8-15", "Duvardan destek al, çantayla ağırlaştır"),
+    x("seated-lc", "Oturarak leg curl", "legcurl", "legcurl", "makine", "8-12", "Kalça bükülü, kas uzun boyda"),
+    x("lying-lc", "Yüzüstü leg curl", "legcurl", "legcurl", "makine", "8-12", "Oturarak olanı varsa onu seç"),
+    x("nordic", "Nordic curl", "legcurl", "legcurl", "ara", "4-8", "İnişi yavaş yap"),
+    x("slide-lc", "Havluyla kayan leg curl", "legcurl", "legcurl", "vucut", "6-12", "Kalça yukarıda"),
+    x("hipthrust", "Hip thrust", "kalca", "glute", "bar", "8-12", "Üstte tam kilitle"),
+    x("m-thrust", "Makine hip thrust", "kalca", "glute", "makine", "8-12", ""),
+    x("backext", "45 derece back extension", "kalca", "back", "makine", "10-15", "Kalçadan bükül"),
+    x("kickback", "Kablo glute kickback", "kalca", "glute", "kablo", "12-15", ""),
+    x("abductor", "Abduktör makinesi", "kalca", "glute", "makine", "12-20", "Gövde öne eğik"),
+    x("bridge", "Tek bacak glute bridge", "kalca", "glute", "vucut", "10-20", ""),
+    x("calf-stand", "Ayakta calf raise (makine)", "kalf", "calf", "makine", "10-15", "Diz düz, altta 1 sn bekle"),
+    x("calf-lp", "Leg press'te calf raise", "kalf", "calf", "makine", "10-15", "Diz düz"),
+    x("calf-db", "Dambılla tek bacak calf raise", "kalf", "calf", "dambil", "10-15", "Basamakta, diz düz"),
+    x("calf-bw", "Tek bacak calf raise", "kalf", "calf", "vucut", "12-25", "Basamakta, diz düz"),
+    x("calf-seat", "Oturarak calf raise", "kalf", "calf", "makine", "12-20", "Yalnızca soleus için ek"),
+    x("bb-curl", "Barbell curl", "biceps", "curl", "bar", "8-12", ""),
+    x("ez-preacher", "EZ bar preacher curl", "biceps", "curl", "bar", "8-12", "Altta tam açıl"),
+    x("db-curl", "Dambıl curl", "biceps", "curl", "dambil", "8-12", ""),
+    x("inc-curl", "Incline dambıl curl", "biceps", "curl", "dambil", "8-12", "Altta tam açıl"),
+    x("db-preacher", "Dambıl preacher curl", "biceps", "curl", "dambil", "8-12", ""),
+    x("cable-curl", "Kablo curl", "biceps", "curl", "kablo", "10-15", ""),
+    x("bayes", "Arkadan kablo curl (Bayesian)", "biceps", "curl", "kablo", "10-15", "Kol gövdenin arkasında"),
+    x("m-preacher", "Makine preacher curl", "biceps", "curl", "makine", "8-12", ""),
+    x("bag-curl", "Çantayla curl", "biceps", "curl", "vucut", "10-20", "Çantayı iki elden tut, dirsek sabit"),
+    x("hammer", "Hammer curl", "biceps", "hammer", "dambil", "10-15", "Brachialis ve önkol"),
+    x("rope-hammer", "Halatla hammer curl", "biceps", "hammer", "kablo", "10-15", ""),
+    x("oh-cable", "Baş üstü kablo triceps extension", "triceps", "tri", "kablo", "8-12", "Uzun baş odaklı"),
+    x("oh-db", "Baş üstü dambıl triceps extension", "triceps", "tri", "dambil", "8-12", "Uzun baş odaklı"),
+    x("pushdown", "Triceps pushdown", "triceps", "tri", "kablo", "10-15", "Gövde sabit"),
+    x("skull", "EZ bar skull crusher", "triceps", "tri", "bar", "8-12", "Baş arkasına kontrollü iniş"),
+    x("db-skull", "Dambıl skull crusher", "triceps", "tri", "dambil", "8-12", ""),
+    x("cgbp", "Dar tutuş bench press", "triceps", "cgbp", "bar", "6-10", "Eller omuz genişliği"),
+    x("diamond", "Elmas şınav", "triceps", "tri", "vucut", "6-15", "Eller göğüs altında birleşik, dirsekler gövdeye yakın"),
+    x("bench-dip", "Bench'te triceps dip", "triceps", "tri", "dambil", "10-20", ""),
+    x("cable-crunch", "Kablo crunch", "karin", "abs", "kablo", "10-15", "Ağırlığı kademeli artır"),
+    x("m-crunch", "Makine crunch", "karin", "abs", "makine", "10-15", ""),
+    x("abroller", "Ab roller", "karin", "abs", "ara", "6-15", "Bel çukurlaşmasın"),
+    x("hlr", "Asılı bacak kaldırma", "karin", "abs", "ara", "8-15", "Pelvisi kıvır"),
+    x("rev-crunch", "Ters crunch", "karin", "abs", "vucut", "10-20", ""),
+    x("w-crunch", "Ağırlıklı decline crunch", "karin", "abs", "dambil", "10-15", ""),
+    x("wrist-curl", "Bilek curl", "onkol", "fore", "dambil", "12-20", ""),
+    x("wrist-ext", "Bilek extension", "onkol", "fore", "dambil", "12-20", ""),
+    x("bag-wrist", "Çantayla bilek curl", "onkol", "fore", "vucut", "15-25", "Önkol dizde")
+  ];
+  P.cgbp = { triceps: 1, gogus: 0.5 };
 
-  testosteroneKillers: [
-    { id: "sleep", title: "Günde en az 7.5 - 8 saat tutarlı uyuyorum", detail: "5 saat uyku sadece 1 haftada testosteronu %10-15 düşürür (10-15 yıl yaşlanmaya eşdeğer)." },
-    { id: "bf", title: "Vücut yağ oranım sağlıklı aralıkta (%20-25 altı)", detail: "%30+ yağ oranında aromataz enzimi testosteronu östrojene çevirir ve seviyeyi yarı yarıya düşürür." },
-    { id: "bpa", title: "Yemek/su için plastik yerine cam veya çelik kap kullanıyorum", detail: "BPA içeren plastik kaplar, konserveler ve termal fişler östrojen benzeri etkiyle LH aksını bozar." },
-    { id: "alcohol", title: "Aşırı alkol tüketiminden uzak duruyorum", detail: "Yüksek doz alkol hipofiz ve Leydig hücrelerini baskılayıp etkisi günlerce süren düşüş yaratır." },
-    { id: "stress", title: "Kronik stresimi ağırlık antrenmanı ve rutinle yönetiyorum", detail: "Sürekli yüksek kortizol hipotalamus-hipofiz aksını doğrudan baskılar." },
-    { id: "transfat", title: "Margarin, cips ve kızartma (trans yağ) tüketmiyorum", detail: "Trans yağlar sistemik inflamasyonu artırıp doğrudan testis fonksiyonunu ve sperm kalitesini bozar." },
-    { id: "vitd", title: "D vitamini seviyemi tahlille kontrol edip eksiksiz tutuyorum", detail: "D vitamini eksikliğinin giderilmesi serbest ve toplam testosteronu anlamlı yükseltir." }
-  ],
+  // Şablon: her gün kategori yuvalarından oluşur. s(kategori, set, tercih edilen hareket)
+  // Hareket başına teknik ipuçları (uygulama önerisi; antrenör pratiği).
+  const tech = {
+    "towel-pd": ["Yüzüstü yat, havluyu iki elle gergin tut", "Kolları ileri uzat, dirsekleri kaburgaya çek", "Kürek kemiklerini aşağı ve geriye sık"],
+    "bag-row": ["Bir el ve diz kendi bacağında, sırt düz", "Çantayı kalçaya doğru çek", "Gövdeyi döndürme"],
+    "diamond": ["Başparmak ve işaret parmakları üçgen yapsın", "Dirsekler gövdeye yakın insin", "Gövde tek parça, kalça düşmesin"],
+    "bw-fly": ["Eller omuz genişliğinin dışında", "Göğüs yere yakın insin", "Dirsekler hafif bükük"],
+    "bag-po": ["Sırt yerde, dizler bükük", "Çantayı baş arkasına kontrollü indir", "Kollar hafif bükük ve sabit"],
+    "bag-lat": ["Kollar gövdenin hafif önünde", "Omuz hizasına kadar kaldır", "Savurma"],
+    "prone-yt": ["Yüzüstü yat, alın havlu üstünde", "Kolları Y sonra T şeklinde kaldır", "Kürek kemiklerini sık, beli bükme"],
+    "bag-shrug": ["Çantayı iki elden tut", "Omuzları kulaklara doğru kaldır", "Üstte bekle"],
+    "bag-curl": ["Dirsekler gövde yanında", "Çantayı göğse doğru kıvır", "Yavaş indir"],
+    "sl-rdl": ["Gerekirse bir elle duvara dokun", "Kalçayı geriye it, sırt düz", "Arka bacak gövdeyle aynı çizgide"],
+    "bag-wrist": ["Önkol dizin üstünde", "Bileği tam aç ve kapat", "Hafif yükle başla"],
+    "bench": ["Kürek kemiklerini sık, ayaklar yerde", "Bar göğsün alt kısmına insin", "Dirsekler gövdeye 45-70 derece"],
+    "db-bench": ["Dambıllar göğüs hizasına kadar insin", "Bilekler dirseklerin üstünde", "Üstte dambılları çarpıştırma"],
+    "m-chest": ["Kollar göğüs ortası hizasında", "İnişte göğüs esnesin, sırt pedde", "Kilitlemeden ritmi koru"],
+    "smith-bench": ["Bar göğsün alt kısmına insin", "Bench'i barın altına göre ayarla", "Kürek kemikleri sıkılı"],
+    "dips": ["Gövde hafif öne eğik", "Omuz dirsek hizasına kadar in", "Omuz ağrıyorsa derinliği azalt"],
+    "pushup": ["Gövde tek parça, kalça düşmesin", "Göğüs yere ya da kitaba değsin", "Dirsekler gövdeye 45 derece"],
+    "inc-bench": ["Bench 30 derece civarı", "Bar köprücük kemiğinin altına insin", "Kürek kemikleri sıkılı"],
+    "inc-db": ["Bench 30 derece civarı", "Dambıllar göğsün üst kısmına insin", "Bilekler dirseklerin üstünde"],
+    "inc-smith": ["Bench 30 derece, bar üst göğse insin", "Kalçayı pedden kaldırma", "Kilitlemeden devam et"],
+    "m-inc": ["Koltuğu tutamaklar üst göğüs hizasında olacak şekilde ayarla", "İnişte göğüs esnesin", "Kontrollü tempo"],
+    "decl-push": ["Ayaklar merdivenin ilk basamağında, gövde düz", "Göğüs tam insin", "Ayak yükseldikçe zorlaşır"],
+    "ohp": ["Kalçayı ve karnı sık, beli bükme", "Bar yüzünün önünden geçsin", "Üstte baş barın altına girsin"],
+    "db-ohp": ["Bench 70-80 derece", "Dambıllar kulak hizasına insin", "Beli bench'ten ayırma"],
+    "m-ohp": ["Tutamaklar omuz hizasından başlasın", "Bel pedde", "Kontrollü iniş"],
+    "pike": ["Kalça yukarıda, gövde ters V", "Baş ellerin önüne insin", "Ayaklar yükseldikçe zorlaşır"],
+    "pecdeck": ["Kollar omuz hizasında", "Geride esnemeyi kontrol et", "Önde sıkmak için kolları üst üste geçirme"],
+    "cable-fly": ["Makaralar omuz hizasında", "Dirsekler hafif bükük ve sabit", "Esnemede yavaşla"],
+    "db-fly": ["Dirsekler hafif bükük ve sabit", "Omuz hizasının altına inme", "Üstte dambıllar değmesin"],
+    "pullup": ["Tam asılıdan başla", "Dirsekleri kalçaya doğru çek", "Gerekirse bant desteği"],
+    "chinup": ["Avuç içi sana dönük, omuz genişliği", "Çene barı geçsin", "Altta tam açıl"],
+    "lpd-wide": ["Bar köprücük kemiğine insin", "Gövde hafif geride, sallanma", "Üstte kollar tam açılsın"],
+    "lpd-close": ["Dirsekler gövdeye yakın", "Tutamak göğse insin", "Üstte omuzlar yükselsin"],
+    "lpd-single": ["Makara kolun hizasında", "Dirseği kalçaya getir", "Üstte lat esnesin"],
+    "m-pulldown": ["Diz pedini sıkı ayarla", "Dirsekleri aşağı çek", "Kontrollü bırak"],
+    "csr-db": ["Göğüs pede yaslı kalsın", "Dirsekleri kalçaya doğru çek", "Altta kollar tam açılsın"],
+    "db-row": ["Serbest el ve diz bench'te, sırt düz", "Dambılı kalçaya doğru çek", "Gövdeyi döndürme"],
+    "bb-row": ["Gövde 30-45 derece öne eğik, sırt düz", "Barı karın üstüne çek", "Gövdeyle zıplatma"],
+    "tbar-wide": ["Göğüs destekli ise pede yaslan", "Dirsekler yana açık", "Kürek kemiklerini sık"],
+    "cable-row": ["Gövde dik, sallanma", "Tutamağı karına çek", "Önde kürek kemikleri açılsın"],
+    "cable-row-w": ["Geniş tutamak, dirsekler yana", "Göğüs hizasına çek", "Arka omuz ve üst sırt hisset"],
+    "m-row": ["Göğüs pede yaslı", "Dirsekleri arkaya çek", "Kayış kullanabilirsin"],
+    "inv-row": ["Gövde tek parça", "Göğsü bara çek", "Ayaklar ileri gittikçe zorlaşır"],
+    "cable-po": ["Kollar hafif bükük ve sabit", "Tutamağı kalçaya indir", "Üstte lat esnesin"],
+    "db-po": ["Sırt bench'te, kalça aşağıda", "Dambılı baş arkasına kontrollü indir", "Dirsekleri sabit tut"],
+    "m-po": ["Dirsekler pedde", "Tam hareket açıklığı", "Kontrollü tempo"],
+    "db-lat": ["Kollar gövdenin hafif önünde", "Dirsekleri yana kaldır, omuz hizası yeter", "Savurma"],
+    "cable-lat": ["Makara bilek hizasında", "Kolu gövdenin önünden çapraz başlat", "Altta da gerilim kalsın"],
+    "m-lat": ["Omuz eklemi makine ekseninde", "Dirseklerle it", "Kontrollü iniş"],
+    "cs-lat": ["Eğimli bench'e göğüsle yaslan", "Kolları yana kaldır", "Gövdeyle hile yapma"],
+    "rev-pec": ["Kollar omuz hizasında", "Kolları dışa aç, dirsekler hafif bükük", "Kürek kemiklerini fazla sıkma"],
+    "facepull": ["Makara yüz hizasında, halat", "Ellerini kulaklara doğru çek", "Dirsekler yüksek"],
+    "cable-rf": ["Kablolar çapraz, omuz hizasında", "Kolları geniş yay çizerek aç", "Gövde sabit"],
+    "db-rf": ["Gövde yere yakın paralel, sırt düz", "Kolları yana aç", "Hafif ağırlık, kontrol"],
+    "db-shrug": ["Omuzları kulaklara doğru kaldır", "Üstte 1 sn bekle", "Omuzları döndürme"],
+    "bb-shrug": ["Bar uyluk önünde", "Düz yukarı kaldır", "Zıplatma"],
+    "kelso": ["Göğüs pede yaslı", "Kolları düz tut, kürek kemiklerini birbirine sık", "Üstte bekle"],
+    "squat": ["Ayaklar omuz genişliği, uçlar hafif dışa", "Dizler ayak ucu yönünde", "Kontrol edebildiğin en derin noktaya in"],
+    "front-sq": ["Dirsekler yüksek, bar ön omuzda", "Gövde dik", "Derin in"],
+    "hack": ["Sırt pedde, ayaklar orta", "Derin in, dizler öne gidebilir", "Kalça pedden kalkmasın"],
+    "legpress": ["Bel pedden kalkmasın", "Dizler ayak yönünde", "Altta kontrol, kilitleme"],
+    "smith-sq": ["Ayaklar barın hafif önünde", "Derin in", "Gövde dik"],
+    "goblet": ["Dambıl göğüste", "Dirsekler dizlerin arasına insin", "Topuk hafif yüksekte olabilir"],
+    "bss": ["Arka ayak bench'te", "Ön diz ayak yönünde", "Gövde hafif öne: kalça; dik: quad"],
+    "split-bw": ["Adımı geniş al", "Arka diz yere yaklaşsın", "Gövde dik"],
+    "legext": ["Sırtlığı geriye al", "Üstte 1 sn sık", "Kalça koltuktan kalkmasın"],
+    "rev-nordic": ["Dizler yumuşak zeminde", "Kalça açık, gövde tek parça", "Gidebildiğin kadar geriye"],
+    "sissy": ["Bir yere tutun", "Dizler öne, topuklar kalksın", "Kalça açık kalsın"],
+    "rdl": ["Dizler hafif bükük ve sabit", "Kalçayı geriye it, bar bacağa yakın", "Sırt düz; hamstring gerilince dur"],
+    "db-rdl": ["Dambıllar bacağa yakın", "Kalçayı geriye it", "Sırt düz"],
+    "sldl": ["Dizler neredeyse düz", "Bar bacağa yakın", "Sırt düz kalırken in"],
+    "deadlift": ["Bar ayak ortasının üstünde", "Barı bacağa yakın tut, sırt düz", "Kalça ve omuz birlikte yükselsin"],
+    "seated-lc": ["Uyluk pedini sıkı ayarla", "Tam aç, kontrollü kapat", "Kalça bükülü kalsın"],
+    "lying-lc": ["Kalça pedde kalsın", "Tam aç", "Savurma"],
+    "nordic": ["Dizler sabit, ayaklar tutulu", "İnişi olabildiğince yavaş yap", "Ellerle yerden it"],
+    "slide-lc": ["Kalça yukarıda", "Topukları kalçaya çek", "Yavaş uzat"],
+    "hipthrust": ["Sırtın üst kısmı bench'te", "Üstte kalçayı tam kilitle, beli bükme", "Çene hafif içeride"],
+    "m-thrust": ["Kemer kalçada", "Üstte tam kilitle", "Kontrollü iniş"],
+    "backext": ["Pedi kalça kemiğinin altına ayarla", "Kalçadan bükül", "Üstte beli aşırı bükme"],
+    "kickback": ["Gövde öne eğik ve sabit", "Bacağı geriye it", "Beli bükme"],
+    "abductor": ["Gövde öne eğik", "Dizleri dışa it", "Kontrollü dönüş"],
+    "bridge": ["Topuk kalçaya yakın", "Tek bacakla kalçayı kaldır", "Üstte sık"],
+    "calf-stand": ["Diz düz", "Altta 1 sn esne", "Üstte tam yüksel"],
+    "calf-lp": ["Diz düz", "Parmak ucu platform kenarında", "Altta esne"],
+    "calf-db": ["Basamakta, diz düz", "Altta esne", "Duvardan destek al"],
+    "calf-bw": ["Basamakta, diz düz", "Altta esne, üstte bekle", "Tek bacak"],
+    "calf-seat": ["Diz bükülü: soleus çalışır", "Altta esne", "Ayakta çalışmaya ek olarak"],
+    "bb-curl": ["Dirsekler gövde yanında sabit", "Gövdeyle savurma", "Altta tam aç"],
+    "ez-preacher": ["Koltuk kol pedi koltuk altında", "Altta tam aç ama kontrollü", "Omzu öne getirme"],
+    "db-curl": ["Dirsek sabit", "Yukarıda bileği hafif dışa çevir", "Altta tam aç"],
+    "inc-curl": ["Bench 45-60 derece", "Kollar gövdenin arkasında asılı", "Altta tam esne"],
+    "db-preacher": ["Tek kol, kol pedde", "Altta tam aç", "Kontrollü"],
+    "cable-curl": ["Dirsekler sabit", "Makara alçakta", "Sürekli gerilim"],
+    "bayes": ["Makaranın önünde dur, kol gövdenin arkasında", "Dirsek sabit", "Altta biceps esnesin"],
+    "m-preacher": ["Kol pedde, omuz sabit", "Altta tam aç", "Kontrollü"],
+    "hammer": ["Avuç içleri birbirine dönük", "Dirsek sabit", "Savurma"],
+    "rope-hammer": ["Halat, avuçlar karşılıklı", "Dirsekler gövde yanında", "Üstte sık"],
+    "oh-cable": ["Makaraya sırtını dön, kollar baş üstünde", "Dirsekler sabit, altta tam esne", "Kilitle"],
+    "oh-db": ["Dambılı iki elle tut", "Baş arkasına derin in", "Dirsekler dar"],
+    "pushdown": ["Dirsekler gövde yanında sabit", "Altta tam kilitle", "Gövdeyle bastırma"],
+    "skull": ["Bar alına ya da baş arkasına insin", "Dirsekler sabit", "Kontrollü iniş"],
+    "db-skull": ["Dambıllar başın yanına insin", "Dirsekler sabit", "Kontrollü"],
+    "cgbp": ["Eller omuz genişliği", "Dirsekler gövdeye yakın", "Bar göğsün altına insin"],
+    "bench-dip": ["Eller bench'te, kalça bench'e yakın", "Dirsekleri geriye bük", "Omuz ağrıyorsa yapma"],
+    "cable-crunch": ["Diz çök, halat baş yanında", "Kalçayı değil gövdeyi bük", "Kaburgaları kalçaya getir"],
+    "m-crunch": ["Gövdeyi bük, kollarla çekme", "Altta esne", "Ağırlığı kademeli artır"],
+    "abroller": ["Kalçayı sık, beli çukurlaştırma", "Gidebildiğin kadar ileri", "Dizden başla"],
+    "hlr": ["Pelvisi yukarı kıvır", "Sallanma", "Diz bükük başla, sonra düz bacak"],
+    "rev-crunch": ["Kalçayı yerden kaldır", "Bacakları savurma", "Yavaş indir"],
+    "w-crunch": ["Ağırlık göğüste", "Gövdeyi bük, boyundan çekme", "Kontrollü"],
+    "wrist-curl": ["Önkol bench'te", "Bileği tam aç ve kapat", "Hafif ağırlık"],
+    "wrist-ext": ["Önkol bench'te, avuç aşağı", "Bileği yukarı kaldır", "Hafif ağırlık"]
+  };
+  // Ağrıyan bölgede sık sorun çıkaran hareketler. Ağrıyı artırmayan seçeneği seç.
+  const injury = {
+    omuz: { name: "Omuz", ids: ["bench", "dips", "ohp", "pike", "db-fly", "skull", "bench-dip", "bb-row", "pullup", "lpd-wide", "db-ohp", "inc-bench", "smith-bench", "db-po", "oh-db"] },
+    bel: { name: "Bel", ids: ["squat", "front-sq", "deadlift", "rdl", "sldl", "bb-row", "ohp", "smith-sq", "backext", "db-rdl", "tbar-wide", "hipthrust", "goblet", "abroller"] },
+    diz: { name: "Diz", ids: ["squat", "front-sq", "hack", "smith-sq", "goblet", "bss", "split-bw", "legext", "rev-nordic", "sissy", "legpress"] },
+    dirsek: { name: "Dirsek", ids: ["skull", "db-skull", "cgbp", "dips", "bench-dip", "oh-db", "bb-curl", "chinup", "ez-preacher", "db-preacher", "m-preacher"] },
+    bilek: { name: "Bilek", ids: ["bench", "front-sq", "bb-curl", "pushup", "decl-push", "pike", "dips", "wrist-curl", "wrist-ext", "skull"] }
+  };
 
-  guides: {
-    nutrition: {
-      eyebrow: "01 · BESLENME & RECOMP",
-      title: "Tok Tutan 10 Besin ve Diyette Kas Koruma",
-      image: "assets/images/nutrition_prep.jpg",
-      caption: "Su, lif ve proteinin %30-40 termik etkisiyle açlık çekmeden sürdürülebilir kalori kontrolü.",
-      items: [
-        { title: "Tokluk İndeksi Zirvesi: Patates ve Yüksek Hacimli Besinler", text: "Haşlama/fırın kabuklu patates (#1 tokluk), tavuk/hindi göğüs, light peynir (100 g'da ~300 kcal tasarruf), yumurta, tam tahıllı ekmek, pişmiş yulaf, sebzeler, kabuklu meyve, bakliyat ve suda ton balığı." },
-        { title: "Bulk-Cut Döngüsü Çoğu Kişi İçin Zaman Kaybıdır", text: "Helms (2023) ve Garthe (2013) çalışmalarında %5 surplus ile %15 surplus aynı kası vermiştir; fazla kalori sadece yağlanır. İdeal kiloya yakın sporcularda Recomp (maintenance veya +250 kcal) en temiz yoldur." },
-        { title: "Diyette Kas Kaybını Önlemenin 3 Altın Kuralı", text: "1 kg kasın %80'i su ve glikojendir; sönme hissine panikleyip pump idmanına dönme. Seti 1-2 kaliteli sete indir ama ağırlığı (mekanik gerilimi) ve haftalık ~2 frekansı koru; karbonhidratı sıfırlama." },
-        { title: "Kalori Takibinde 1000 Kcal Sapma Tuzağı", text: "Çiğ/pişmiş pirinç farkı, yemek yağları ve soslar günde 500-1000 kcal hata doğurur. İlk 14-30 gün hassas mutfak terazisiyle beslenmenin röntgenini çek; %100 mükemmeliyet yerine %70 tutarlılık hedefle." }
-      ]
-    },
-    sleep: {
-      eyebrow: "02 · UYKU & KARDİYO",
-      title: "Uyku Hiyerarşisi ve 3 Büyük Kardiyo Hatası",
-      image: "assets/images/recovery_cardio.jpg",
-      caption: "Aynı kalori açığında 8.5 saat uyuyanlar yağ, 5.5 saat uyuyanlar ağırlıklı kas kaybeder.",
-      items: [
-        { title: "En Büyük Etki: Tutarlı Yatış-Kalkış Saati ve Gün Işığı", text: "Her gün aynı saatte yatıp kalkmak sirkadiyen ritmi kilitler. Sabah gün ışığı almak, serin/tam karanlık oda, akşam ağır yemek/alkol/kafeinden kaçınmak ve uykudan 1.5 saat önce hafif karb+protein almak uyku derinliğini artırır." },
-        { title: "Kardiyo Hatası #1 ve #2: Hiç Yapmamak veya Aşırı HIIT", text: "Kardiyo kapillarizasyonu ve set arası toparlanmayı artırır. Ancak ağırlık hedeflerken koşu/HIIT yerine eklem dostu LISS (Zone 2 yürüyüş, bisiklet, eliptik; haftada 150-300 dk veya günde 9.000-12.000 adım) seçilmelidir." },
-        { title: "Kardiyo Hatası #3: Ağırlıktan Önce veya Aç Karnına Mucize Beklemek", text: "Ağırlık öncesi zorlayıcı kardiyo merkezi yorgunlukla kuvveti düşürür. Aç karnına kardiyo gün sonu toplam kalori açığı aynıysa ekstra yağ yaktırmaz." },
-        { title: "Soğuk Duş / Buz Küveti Uyarısı", text: "Antrenman sonrası buz banyosu/soğuk duş inflamasyonu baskılayarak hipertrofi adaptasyonunu zayıflatabilir; kas gelişimi önceliğindeyseniz önerilmez." }
-      ]
-    },
-    injury: {
-      eyebrow: "03 · SAKATLIK & ÖLÇÜM",
-      title: "Aktif Rehabilitasyon, Tendonlar ve Doğru Ölçüm",
-      image: "assets/images/training_biomechanics.jpg",
-      caption: "Ağırlık antrenmanı dejeneratif değil rejeneratiftir; temaslı sporlardan katbekat güvenlidir.",
-      items: [
-        { title: "Sakatlanınca Tamamen Dinlenme: Aktif Yükleme Esastır", text: "Sadece yatıp dinlenmek dokuyu daha da zayıflatır. Ağrı skoru 10 üzerinden 3'ü geçmeyecek açı, hareket ve ROM ile kademeli aktif rehabilitasyon yapılmalıdır." },
-        { title: "Tendon ve Ligament Güçlendirme", text: "Tendonlar viskoelastik yapıdadır. Hafif pump tekrarları yerine kontrollü yavaş eksantrikler, izometrik tutuşlar ve yüksek mekanik gerilim kolajen sentezini en güçlü uyarır." },
-        { title: "Elektrikli (BIA) Tartılara Kesinlikle Güvenme", text: "BIA tartılar laboratuvar ortamında bile %8-10 sapar; su tüketimiyle sonuç değişir. En güvenilir takip: Haftalık tartı ortalaması + US Navy mezura + WHtR + antrenman ağırlık/tekrar günlüğü + dinlenik nabız." },
-        { title: "Parayı Nereye Harcamalı / Harcamamalı?", text: "Al: İyi salon, hassas mutfak terazisi, deri strap, düz tabanlı stabil ayakkabı, cam saklama kabı. Alma: Pahalı akıllı saat kalori sayacı, ev koşu bandı, masaj tabancası, zayıflama çayları." }
-      ]
-    }
-  }
-};
+  // s(kategori, set, tercih edilen hareket, tekrar aralığı)
+  const s = (cat, sets, pref, reps) => ({ cat, sets, pref, reps });
+  const templates = [
+    { id: "fb3", name: "Tüm vücut, 3 gün", days: 3, level: "Yeni başlayan", desc: "Her kas haftada üç kez, az setle. Hareketleri sık tekrar ettiğin için teknik hızlı oturur.", schedule: "Pzt, Çar, Cum", plan: [
+      { title: "A günü", ex: [s("diz", 3, "squat"), s("yatay", 3, "bench"), s("dikeycek", 3, "lpd-wide"), s("legcurl", 2), s("yan", 2), s("triceps", 2, "oh-cable")] },
+      { title: "B günü", ex: [s("mentese", 3, "rdl"), s("egimli", 3, "inc-db"), s("yataycek", 3, "cable-row-w"), s("quad", 2), s("arka", 2), s("biceps", 2, "inc-curl"), s("kalf", 3)] },
+      { title: "C günü", ex: [s("diz", 3, "legpress"), s("dikeyit", 2, "db-ohp"), s("dikeycek", 3, "lpd-close"), s("legcurl", 2), s("yan", 2), s("karin", 3), s("kalf", 3)] }] },
+    { id: "fb2", name: "Tüm vücut, 2 gün", days: 2, level: "Yeni başlayan", desc: "Haftada iki seansla her kasa iki kez dokunur. İlk yıllar ve yoğun dönemler için yeterli; ilerledikçe 3-4 güne geç.", schedule: "Pzt, Per", plan: [
+      { title: "A günü", ex: [s("diz", 3, "squat"), s("yatay", 3, "bench"), s("dikeycek", 3, "lpd-wide"), s("legcurl", 3), s("yan", 3), s("triceps", 2, "oh-cable"), s("kalf", 4)] },
+      { title: "B günü", ex: [s("mentese", 3, "rdl"), s("egimli", 3, "inc-db"), s("yataycek", 3, "cable-row-w"), s("quad", 3), s("arka", 2), s("biceps", 3, "inc-curl"), s("karin", 3)] }] },
+    { id: "ul4", name: "Üst / alt, 4 gün", days: 4, level: "Orta", desc: "Her bölge haftada iki kez. Seans süresi makul, toparlanma için üç boş gün.", schedule: "Pzt üst, Sal alt, Per üst, Cum alt", plan: [
+      { title: "Üst 1", ex: [s("yatay", 3, "bench"), s("yataycek", 3, "csr-db"), s("dikeyit", 2, "db-ohp"), s("dikeycek", 3, "lpd-wide"), s("yan", 3), s("triceps", 2, "oh-cable"), s("biceps", 2, "inc-curl")] },
+      { title: "Alt 1", ex: [s("diz", 3, "squat"), s("legcurl", 3), s("quad", 2), s("kalca", 2, "hipthrust"), s("kalf", 4), s("karin", 3)] },
+      { title: "Üst 2", ex: [s("egimli", 3, "inc-smith"), s("dikeycek", 3, "pullup"), s("yataycek", 3, "cable-row-w"), s("fly", 2), s("yan", 3), s("arka", 3), s("biceps", 2, "ez-preacher"), s("triceps", 2, "pushdown")] },
+      { title: "Alt 2", ex: [s("mentese", 3, "rdl"), s("diz", 3, "legpress"), s("legcurl", 2), s("quad", 2), s("kalf", 4), s("karin", 3, "hlr")] }] },
+    { id: "tl4", name: "Gövde / uzuv, 4 gün", days: 4, level: "Orta", desc: "Kollar, sırt ve göğüsten sonra değil bacak günlerinde dinç çalışır. Kollarını öne almak isteyenler için.", schedule: "Pzt gövde, Sal uzuv, Per gövde, Cum uzuv", plan: [
+      { title: "Gövde 1", ex: [s("egimli", 3, "inc-db"), s("dikeycek", 3, "lpd-wide"), s("yataycek", 3, "csr-db"), s("fly", 2), s("yan", 3), s("arka", 2)] },
+      { title: "Uzuv 1", ex: [s("diz", 3, "hack"), s("legcurl", 3), s("quad", 2), s("kalf", 4), s("biceps", 3, "ez-preacher"), s("triceps", 3, "pushdown"), s("karin", 3)] },
+      { title: "Gövde 2", ex: [s("yatay", 3, "m-chest"), s("dikeycek", 3, "lpd-close"), s("yataycek", 3, "cable-row-w"), s("dikeyit", 2, "m-ohp"), s("yan", 3), s("arka", 2)] },
+      { title: "Uzuv 2", ex: [s("biceps", 3, "inc-curl"), s("triceps", 3, "oh-cable"), s("mentese", 3, "rdl"), s("diz", 3, "legpress"), s("kalca", 2, "hipthrust"), s("kalf", 4), s("karin", 3)] }] },
+    { id: "pplul5", name: "İt / çek / bacak + üst / alt, 5 gün", days: 5, level: "İleri", desc: "Her bölgeye haftada iki kez dokunur, hacmi beş güne yayar. Uyku ve beslenme düzenin oturmuşsa.", schedule: "Pzt it, Sal çek, Çar bacak, Cum üst, Cmt alt", plan: [
+      { title: "İt", ex: [s("egimli", 3, "inc-smith"), s("fly", 3), s("dikeyit", 2, "db-ohp"), s("yan", 3, "cable-lat"), s("triceps", 3, "oh-cable")] },
+      { title: "Çek", ex: [s("dikeycek", 3, "lpd-wide"), s("yataycek", 3, "csr-db"), s("yataycek", 2, "tbar-wide"), s("arka", 3), s("biceps", 3, "ez-preacher")] },
+      { title: "Bacak", ex: [s("diz", 3, "hack"), s("legcurl", 3), s("quad", 3), s("kalf", 4), s("karin", 3)] },
+      { title: "Üst", ex: [s("yatay", 3, "m-chest"), s("dikeycek", 3, "lpd-close"), s("yan", 3), s("arka", 2, "cable-rf"), s("triceps", 2, "pushdown"), s("biceps", 2, "inc-curl")] },
+      { title: "Alt", ex: [s("mentese", 3, "rdl"), s("diz", 3, "legpress"), s("legcurl", 2), s("kalca", 3, "hipthrust"), s("kalf", 4), s("karin", 3, "hlr")] }] },
+    { id: "ppl6", name: "İt / çek / bacak, 6 gün", days: 6, level: "İleri", desc: "İki farklı it, çek ve bacak günü; her kas haftada iki kez. Seanslar kısa, ama toparlanma talebi yüksek.", schedule: "İt A, çek A, bacak A, it B, çek B, bacak B, 1 boş gün", plan: [
+      { title: "İt A", ex: [s("yatay", 3, "bench"), s("egimli", 2, "inc-db"), s("yan", 3), s("triceps", 3, "oh-cable")] },
+      { title: "Çek A", ex: [s("dikeycek", 3, "pullup"), s("yataycek", 3, "csr-db"), s("arka", 3), s("biceps", 3, "inc-curl")] },
+      { title: "Bacak A", ex: [s("diz", 3, "squat"), s("legcurl", 3), s("quad", 2), s("kalf", 4), s("karin", 3)] },
+      { title: "İt B", ex: [s("dikeyit", 3, "db-ohp"), s("egimli", 3, "m-inc"), s("fly", 2), s("yan", 3, "cable-lat"), s("triceps", 2, "pushdown")] },
+      { title: "Çek B", ex: [s("dikeycek", 3, "lpd-wide"), s("yataycek", 3, "cable-row-w"), s("latiz", 2), s("trap", 2), s("biceps", 3, "ez-preacher")] },
+      { title: "Bacak B", ex: [s("mentese", 3, "rdl"), s("diz", 3, "legpress"), s("legcurl", 2), s("kalca", 2, "hipthrust"), s("kalf", 4), s("karin", 3, "hlr")] }] },
+    { id: "ekipmansiz3", name: "Ekipmansız tüm vücut, 3 gün", days: 3, level: "Yeni başlayan", desc: "Hiç ekipman olmadan, yalnızca vücut ağırlığı ve dolu bir çantayla. Ekipman seçiminde yalnız \"Vücut ağırlığı\"nı işaretle.", schedule: "Pzt, Çar, Cum", plan: [
+      { title: "A günü", ex: [s("diz", 3, "split-bw", "10-15"), s("yatay", 3, "pushup"), s("dikeycek", 3, "towel-pd"), s("legcurl", 2, "slide-lc"), s("yan", 2, "bag-lat"), s("karin", 3, "rev-crunch")] },
+      { title: "B günü", ex: [s("mentese", 3, "sl-rdl"), s("dikeyit", 3, "pike"), s("yataycek", 3, "bag-row"), s("quad", 2, "rev-nordic"), s("arka", 2, "prone-yt"), s("triceps", 2, "diamond"), s("kalf", 3, "calf-bw")] },
+      { title: "C günü", ex: [s("diz", 3, "split-bw", "12-20"), s("egimli", 3, "decl-push"), s("dikeycek", 3, "towel-pd"), s("kalca", 2, "bridge"), s("yan", 2, "bag-lat"), s("biceps", 2, "bag-curl"), s("trap", 2, "bag-shrug")] }] },
+    { id: "ul4b", name: "Üst / alt, 4 gün (başlangıç)", days: 4, level: "Yeni başlayan", desc: "Daha az set ve öğrenmesi kolay hareketlerle üst / alt düzeni. Seanslar 45 dakika civarı.", schedule: "Pzt üst, Sal alt, Per üst, Cum alt", plan: [
+      { title: "Üst 1", ex: [s("yatay", 3, "m-chest"), s("dikeycek", 3, "lpd-wide"), s("yataycek", 2, "csr-db"), s("yan", 2), s("biceps", 2, "db-curl")] },
+      { title: "Alt 1", ex: [s("diz", 3, "goblet"), s("legcurl", 3), s("kalf", 3), s("karin", 2, "rev-crunch")] },
+      { title: "Üst 2", ex: [s("egimli", 3, "inc-db"), s("yataycek", 3, "cable-row"), s("dikeyit", 2, "m-ohp"), s("arka", 2), s("triceps", 2, "pushdown")] },
+      { title: "Alt 2", ex: [s("mentese", 3, "db-rdl"), s("quad", 2), s("kalca", 2, "m-thrust"), s("kalf", 3), s("karin", 2, "cable-crunch")] }] },
+    { id: "kuvvet4", name: "Kuvvet odaklı, 4 gün", days: 4, level: "Orta", desc: "Squat, bench, deadlift ve overhead press düşük tekrarla ve sık çalışılır; yardımcı hareketler kas hacmini korur. Bileşiklerde 3-5 dk dinlen.", schedule: "Pzt, Sal, Per, Cum", plan: [
+      { title: "Squat + bench", ex: [s("diz", 4, "squat", "3-5"), s("yatay", 4, "bench", "3-5"), s("yataycek", 3, "csr-db"), s("legcurl", 3), s("yan", 3), s("triceps", 2, "oh-cable")] },
+      { title: "Deadlift + press", ex: [s("mentese", 3, "deadlift", "3-5"), s("dikeyit", 3, "ohp", "4-6"), s("dikeycek", 3, "pullup", "6-10"), s("diz", 2, "legpress"), s("kalf", 4), s("karin", 3)] },
+      { title: "Bench + squat", ex: [s("yatay", 4, "bench", "5-7"), s("diz", 3, "squat", "5-7"), s("yataycek", 3, "cable-row-w"), s("arka", 3), s("yan", 2), s("biceps", 3, "inc-curl"), s("triceps", 2, "pushdown")] },
+      { title: "Yardımcı gün", ex: [s("mentese", 3, "rdl", "6-8"), s("egimli", 3, "inc-bench", "6-8"), s("dikeycek", 3, "lpd-close"), s("quad", 2), s("kalca", 2, "hipthrust"), s("kalf", 4), s("karin", 3, "hlr")] }] },
+    { id: "kalca4", name: "Kalça öncelikli, 4 gün", days: 4, level: "Orta", desc: "Alt vücut günleri kalçayla başlar; hip thrust, split squat ve abdüktör kalçaya ek hacim verir. Üst vücut korunur.", schedule: "Pzt alt, Sal üst, Per alt, Cum üst", plan: [
+      { title: "Alt A", ex: [s("kalca", 3, "hipthrust"), s("diz", 3, "bss"), s("mentese", 3, "rdl"), s("kalca", 2, "abductor"), s("kalf", 4)] },
+      { title: "Üst A", ex: [s("egimli", 3, "inc-db"), s("dikeycek", 3, "lpd-wide"), s("yataycek", 3, "csr-db"), s("yan", 3), s("triceps", 2, "oh-cable"), s("biceps", 2, "inc-curl")] },
+      { title: "Alt B", ex: [s("diz", 3, "squat"), s("kalca", 2, "backext"), s("legcurl", 3), s("quad", 2), s("karin", 3), s("kalf", 4)] },
+      { title: "Üst B", ex: [s("yatay", 3, "m-chest"), s("yataycek", 3, "cable-row-w"), s("dikeycek", 3, "lpd-close"), s("arka", 3), s("yan", 3), s("biceps", 2, "ez-preacher"), s("triceps", 2, "pushdown"), s("karin", 3, "hlr")] }] },
+    { id: "eklem3", name: "Kısa ve eklem dostu, 3 gün", days: 3, level: "Yeni başlayan", desc: "Makine ağırlıklı, sabit yollu hareketler; seanslar 45-50 dakika. Uzun aradan dönenler, 40 yaş üstü başlayanlar ve serbest ağırlıkta zorlananlar için.", schedule: "Pzt, Çar, Cum", plan: [
+      { title: "A günü", ex: [s("diz", 3, "legpress"), s("yatay", 3, "m-chest"), s("dikeycek", 3, "m-pulldown"), s("legcurl", 2), s("yan", 2, "m-lat"), s("karin", 3, "m-crunch")] },
+      { title: "B günü", ex: [s("kalca", 3, "m-thrust"), s("egimli", 3, "m-inc"), s("yataycek", 3, "m-row"), s("quad", 2), s("arka", 3, "rev-pec"), s("kalf", 3, "calf-stand")] },
+      { title: "C günü", ex: [s("diz", 3, "legpress"), s("dikeyit", 2, "m-ohp"), s("dikeycek", 3, "lpd-close"), s("legcurl", 2), s("biceps", 2, "cable-curl"), s("triceps", 2, "pushdown"), s("kalf", 3, "calf-stand")] }] },
+    { id: "bos", name: "Boş şablon", days: 0, level: "Kendin kur", desc: "Gün ekle, kategoriyi seç, hareketi seç. Hacim grafiği her değişiklikte güncellenir.", schedule: "Kendi takvimin", plan: [
+      { title: "1. gün", ex: [] }] }
+  ];
+
+  window.KUVVET = { P, programs, home, builder: { cats, equip, lib, templates, tech, injury } };
+})();

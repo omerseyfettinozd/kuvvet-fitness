@@ -4,12 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>KUVVET | Bilimsel Fitness, Antrenman Programları ve Ölçüm Laboratuvarı</title>
-  <meta name="description" content="Kanıt temelli hipertrofi programları, 11 kas grubu biyomekaniği, US Navy yağ oranı, WHtR, FFMI, 1RM, DOTS kuvvet skoru ve Karvonen nabız bölgeleri hesaplayıcıları.">
+  <meta name="description" content="Araştırma ilkelerinden kurulmuş antrenman programları, program oluşturucu, kas başına haftalık set hesabı, ev antrenmanı, 1RM, yağ oranı, DOTS ve nabız araçları. Hangi önerinin hangi yayına dayandığı açık.">
   <meta name="theme-color" content="#141413">
+  <meta property="og:title" content="KUVVET | Bilimsel Fitness ve Ölçüm Laboratuvarı">
+  <meta property="og:description" content="Antrenman programları, ölçüm araçları ve kaynaklı spor bilimi.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:url" content="https://omerseyfettinozd.github.io/kuvvet-fitness/">
+  <meta property="og:image" content="https://omerseyfettinozd.github.io/kuvvet-fitness/assets/images/hero_barbell.webp">
+  <link rel="canonical" href="https://omerseyfettinozd.github.io/kuvvet-fitness/">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <header class="site-header">
@@ -20,167 +30,130 @@
       </a>
       <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">MENÜ</button>
       <ul class="nav-links" id="navLinks">
-        <li><a href="#bilim">İlkeler</a></li>
-        <li><a href="#programlar">Programlar</a></li>
-        <li><a href="#evde-spor">Evde Spor</a></li>
-        <li><a href="#olcum">Ölçüm Lab</a></li>
-        <li><a href="#biyomekanik">Biyomekanik</a></li>
-        <li><a href="#takviyeler">Takviyeler</a></li>
-        <li><a href="#programlar" class="nav-cta">Program Seç →</a></li>
+        <li class="nav-group"><button class="nav-gl" type="button" aria-expanded="false">Antrenman</button>
+          <ul>
+            <li><a href="#gunluk">Günlük</a></li>
+            <li><a href="#olustur">Program oluştur</a></li>
+            <li><a href="#sayac">Dinlenme sayacı</a></li>
+            <li><a href="#programlar">Hazır programlar</a></li>
+            <li><a href="#evde-spor">Evde spor</a></li>
+          </ul></li>
+        <li><a href="#olcum">Ölç</a></li>
+        <li class="nav-group"><button class="nav-gl" type="button" aria-expanded="false">Öğren</button>
+          <ul>
+            <li><a href="#bilim">Temel ilkeler</a></li>
+            <li><a href="#biyomekanik">Kaslar ve hareketler</a></li>
+            <li><a href="#takviyeler">Takviyeler</a></li>
+            <li><a href="#rehberler">Beslenme, uyku, sakatlık</a></li>
+            <li><a href="#kaynaklar">İddialar ve kaynaklar</a></li>
+          </ul></li>
+        <li><button class="nav-search" type="button" data-search aria-label="Sitede ara"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ara</span></button></li>
+        <li><a href="#gunluk" class="nav-cta">Antrenmana başla →</a></li>
       </ul>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Koyu temaya geç"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg></button>
     </div>
   </header>
 
   <main id="top">
-    <!-- HERO -->
     <section class="hero">
       <div class="hero-bg">
-        <img src="assets/images/hero_barbell.jpg" alt="Minimalist ağırlık salonunda olimpik bar ve plakalar">
+        <img src="assets/images/hero_barbell.webp" alt="Minimalist ağırlık salonunda olimpik bar ve plakalar" width="1200" height="670" fetchpriority="high">
       </div>
       <div class="container">
         <div class="hero-content">
-          <span class="eyebrow">KANIT TEMELLİ ANTRENMAN · BİYOMEKANİK · ÖLÇÜM</span>
+          <span class="eyebrow">PROGRAM · GÜNLÜK · ÖLÇÜM · KAYNAK</span>
           <h1 class="hero-title">Ölçülebilir Kuvvet. Bilimsel Hipertrofi.</h1>
           <p class="hero-lead">
-            Sektördeki ezberlerden uzak, güncel spor bilimi literatürüne dayanan antrenman programları, aktif yetersizlik çözümleri ve doğrulanmış vücut ölçüm araçları.
+            Programını kur, salonda setlerini işaretle, ilerlemeni gör.<span class="hero-more"> Her önerinin hangi yayına dayandığı ya da doğrudan bir çalışmaya dayanmadığı açıkça yazılı.</span>
           </p>
           <div class="hero-actions">
-            <a href="#programlar" class="btn btn-primary">Antrenman Programını Seç →</a>
-            <a href="#olcum" class="btn btn-ghost-dark">Ölçüm Laboratuvarını Aç</a>
+            <a href="#olustur" class="btn btn-primary">Programını kur →</a>
+            <a href="#gunluk" class="btn btn-ghost-dark">Antrenmana başla</a>
           </div>
           <div class="hero-metrics">
-            <div>
-              <span class="metric-val">6</span>
-              <span class="metric-label">Antrenman Sistemi</span>
-            </div>
-            <div>
-              <span class="metric-val">4</span>
-              <span class="metric-label">Bilimsel Ölçüm Aracı</span>
-            </div>
-            <div>
-              <span class="metric-val">11</span>
-              <span class="metric-label">Kas Grubu Biyomekaniği</span>
-            </div>
-            <div>
-              <span class="metric-val">%75</span>
-              <span class="metric-label">Alt Vücut Kas Hacmi</span>
-            </div>
+            <div><span class="metric-val" id="metricTpl">9</span><span class="metric-label">Program şablonu</span></div>
+            <div><span class="metric-val" id="metricEx">101</span><span class="metric-label">Teknik notlu hareket</span></div>
+            <div><span class="metric-val">4</span><span class="metric-label">Hesaplayıcı</span></div>
+            <div><span class="metric-val" id="metricRefs">55</span><span class="metric-label">Hakemli yayın</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 01: SPOR BİLİMİ TEMELLERİ -->
-    <section class="section" id="bilim">
+    <section class="start-strip" id="basla" aria-label="Başlangıç"><div class="container" id="startOut"></div></section>
+    <div class="group-band" id="grup-antrenman"><div class="container"><span class="group-k">Antrenman</span><span class="group-d">Günlük, program oluşturucu, hazır programlar</span></div></div>
+
+    <section class="section section--surface" id="merkez">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="eyebrow">01 · HİPERTROFİ MEKANİĞİ</span>
-            <h2 class="section-title">Kas Gelişiminin 6 Değişmez Kuralı</h2>
+            <span class="eyebrow">01 · ANTRENMAN MERKEZİ</span>
+            <h2 class="section-title">Planını Kur, Antrenmanını Kaydet</h2>
           </div>
-          <p class="section-desc">
-            Güncel meta-analizler ve saha verileriyle doğrulanan, kas büyümesini ve kuvvet artışını doğrudan belirleyen fizyolojik parametreler.
-          </p>
+          <p class="section-desc">Şablon seçip kendi programını kur, salonda setlerini günlüğe işaretle, setler arasında sayacı kullan. Hepsi tek yerde; kayıtlar yalnızca bu cihazda saklanır.</p>
         </div>
-
-        <div class="pillars-grid">
-          <article class="pillar-card">
-            <span class="pillar-num">01 / MEKANİK GERİLİM</span>
-            <h3>Son 5 Tekrar Prensibi</h3>
-            <p>Kas gelişimi 8-12 tekrar ezberine değil, yüksek eşikli Tip 2 liflerin katılımına ve kasılma hızının zorlanma nedeniyle istem dışı yavaşlamasına bağlıdır.</p>
-            <div class="pillar-stat">Optimal aralık: Bileşik 5-10 · İzole 10-15 tekrar</div>
-          </article>
-
-          <article class="pillar-card">
-            <span class="pillar-num">02 / HACİM &amp; ÇÖP SET</span>
-            <h3>İlk Setler En Yüksek Verimi Verir</h3>
-            <p>1. set 1.00, 2. set 1.39, 3. set 1.61 birim uyarı üretir. Aynı kasa tek seansta 15-25 set yığmak protein sentezini inşa yerine hasar onarımına harcar.</p>
-            <div class="pillar-stat">Hedef: Hareket başı 2-3 set · Haftalık 10-18 set</div>
-          </article>
-
-          <article class="pillar-card">
-            <span class="pillar-num">03 / FREKANS</span>
-            <h3>Haftada En Az 2 Kez Uyarı</h3>
-            <p>Kas protein sentezi 30-48 saatte biter ve 4-5. günde mikro atrofi başlar. Haftada 2 kez 1 set çalışmak, haftada 1 kez 8 setten daha fazla kas uyarısı verir.</p>
-            <div class="pillar-stat">Bro-Split yerine: Full Body · Upper/Lower · PPL+UL</div>
-          </article>
-
-          <article class="pillar-card">
-            <span class="pillar-num">04 / DİNLENME &amp; PUMP</span>
-            <h3>Pump Sebep Değil Yan Üründür</h3>
-            <p>30-60 saniye dinlenme merkezi ve bölgesel bitkinliği artırıp yüksek eşikli lifleri kapatır. Ağır bileşiklerde uzun dinlenme daha yüksek mekanik gerilim sağlar.</p>
-            <div class="pillar-stat">Dinlenme: Bileşik 3-5 dk · İzole 1.5-2.5 dk</div>
-          </article>
-
-          <article class="pillar-card">
-            <span class="pillar-num">05 / PROGRESSIVE OVERLOAD</span>
-            <h3>Gerçek İlerleme vs Sahte PO</h3>
-            <p>Set eklemek, dinlenmeyi kısaltmak veya bilerek yavaşlatmak progressive overload değildir. 2-3 haftada bir aynı tam ROM ile ağırlık, tekrar veya RIR artmalıdır.</p>
-            <div class="pillar-stat">Şiddet: Bileşik RIR 1-2 · Makine/İzole RIR 0-1</div>
-          </article>
-
-          <article class="pillar-card">
-            <span class="pillar-num">06 / DOĞAL POTANSİYEL</span>
-            <h3>Alt Vücut Gelişimin Lokomotifidir</h3>
-            <p>Ortalama 1.80m doğal bir erkek ~20-25 kg saf kas ekleyebilir. Bunun 13-14 kg'ı alt gövdededir; bacak çalışmak metabolizmayı ve yağ yakımını katbekat hızlandırır.</p>
-            <div class="pillar-stat">İlk 1-2 yıl: 8-10 kg · İlk 3-5 yıl: %80-85 potansiyel</div>
-          </article>
+        <div class="m-tabs" role="tablist" aria-label="Antrenman merkezi">
+          <button role="tab" id="mt-sayac" aria-controls="sayac" data-panel="sayac"><span class="m-n">1</span>Dinlenme sayacı</button>
+          <button role="tab" id="mt-gunluk" aria-controls="gunluk" data-panel="gunluk"><span class="m-n">2</span>Antrenman günlüğü</button>
+          <button role="tab" id="mt-olustur" aria-controls="olustur" data-panel="olustur"><span class="m-n">3</span>Şablon seç, planını yap</button>
         </div>
-
-        <div class="editorial-split">
-          <div class="editorial-photo">
-            <img src="assets/images/training_biomechanics.jpg" alt="Göğüs destekli sırt çekişi yapan doğal sporcu">
-          </div>
-          <div>
-            <span class="eyebrow">01.B · COMPOUND VS İZOLE</span>
-            <h3 style="font-size: 1.75rem; margin-bottom: 14px;">Bileşikler Temeli Kurar, İzoleler Eksikleri Kapatır</h3>
-            <p style="color: var(--ink-secondary); margin-bottom: 16px;">
-              Bileşik hareketler toplam gelişimin %70-80'ini pratik şekilde kapatır. Ancak çift eklemli kaslarda (Rectus Femoris, Triceps Long Head, Gastrocnemius, Hamstring) başka kaslar önce tükendiği veya kas aktif yetersizliğe düştüğü için stabil izole hareketler zorunludur.
-            </p>
-            <p style="color: var(--ink-secondary); margin-bottom: 24px;">
-              Ayrıca antrenmanın %90'ı normal Full ROM olmalıdır. Uzun kas boyunda kısmi tekrarlar yüksek hasar ürettiği için stratejik ve sınırlı kullanılmalıdır.
-            </p>
-            <a href="#biyomekanik" class="btn btn-outline">11 Kas Grubu Biyomekaniğini İncele →</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02: İNTERAKTİF ANTRENMAN PROGRAMLARI -->
-    <section class="section section--surface" id="programlar">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="eyebrow">02 · UYGULANABİLİR SİSTEMLER</span>
-            <h2 class="section-title">Seviyeye ve Gün Sayısına Göre Antrenman Programları</h2>
-          </div>
-          <p class="section-desc">
-            Haftalık ayırabileceğin gün sayısına göre filtrele. Definasyon dönemindeysen koruma modunu açarak set hacmini otomatik 1-2 sert sete çek.
-          </p>
-        </div>
-
-        <!-- Set Arası Dinlenme Kronometresi -->
-        <div class="rest-timer-bar" aria-label="Set arası dinlenme kronometresi">
+        <div class="m-panel" id="sayac" role="tabpanel" aria-labelledby="mt-sayac">
+          <p class="m-lead">Serbest antrenmanda ya da hazır programla çalışırken kullan. Günlükte bir set işaretlediğinde sayaç zaten kendiliğinden başlar.</p>
+        <div class="rest-timer-bar" id="timer" role="group" aria-label="Set arası dinlenme sayacı">
           <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
             <span class="mono" style="font-size: 0.74rem; letter-spacing: 0.08em; color: var(--ink-muted-dark); text-transform: uppercase;">Dinlenme Sayacı</span>
-            <span class="rest-timer-display" id="timerDisplay">03:00</span>
+            <output class="rest-timer-display" id="timerDisplay">03:00</output>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <button class="timer-btn" data-sec="90">90 sn (İzole)</button>
-            <button class="timer-btn active" data-sec="180">3 dk (Bileşik)</button>
+            <button class="timer-btn" data-sec="180">3 dk (Bileşik)</button>
             <button class="timer-btn" data-sec="240">4 dk (Ağır)</button>
             <button class="timer-btn" id="timerToggleBtn" style="border-color: var(--accent-on-dark); color: var(--accent-on-dark);">Başlat</button>
             <button class="timer-btn" id="timerResetBtn">Sıfırla</button>
           </div>
         </div>
+        </div>
+        <div class="m-panel" id="gunluk" role="tabpanel" aria-labelledby="mt-gunluk" hidden>
+          <p class="m-lead">Programının bir gününü başlat. Geçen seferki ağırlığın, bugünkü ağırlık önerisi ve ısınma setleri hazır gelir; set bitince dinlenme sayacı kendiliğinden başlar.</p>
+          <div id="wOut"></div>
+        </div>
+        <div class="m-panel" id="olustur" role="tabpanel" aria-labelledby="mt-olustur" hidden>
+          <p class="m-lead">Bir şablonla başla ya da boş sayfadan kur. Listede olmayan hareketi kendin yaz; her harekete not, RIR ve dinlenme ekle. Bitince kaydet, resim ya da PDF olarak indir.</p>
+        <div class="b-stephead" id="bH1"></div>
+        <div class="program-tabs" id="bTpls"></div>
+        <div class="b-stephead" id="bH2"></div>
+        <div class="b-eqwrap" id="bEqWrap"><div class="filter-group b-presets" id="bPresets"></div><div class="eq-grid" id="bEquip"></div><div class="b-inj" id="bInjBox"></div></div>
+        <div class="b-stephead" id="bH3"></div>
+        <div class="b-layout"><div class="program-detail" id="bOut"></div><aside class="b-side" id="bSide" aria-label="Haftalık set özeti"></aside></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--surface" id="programlar">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">02 · HAZIR PROGRAMLAR</span>
+            <h2 class="section-title">Seviyeye ve Gün Sayısına Göre Antrenman Programları</h2>
+          </div>
+          <p class="section-desc">Programlar gün sayısına göre sıralı; gün ya da seviyeye göre filtrele. Beğendiğini oluşturucuya aktarıp kendine göre düzenleyebilirsin.</p>
+        </div>
+
 
         <div class="program-controls">
           <div class="filter-group" id="dayFilters">
             <span class="filter-label">Haftalık Gün:</span>
-            <button class="pill-btn active" data-days="all">Tümü</button>
+            <button class="pill-btn" data-days="all">Tümü</button>
             <button class="pill-btn" data-days="3">3 Gün</button>
             <button class="pill-btn" data-days="4">4 Gün</button>
             <button class="pill-btn" data-days="5">5 Gün</button>
+          </div>
+          <div class="filter-group" id="lvlFilters">
+            <span class="filter-label">Seviye:</span>
+            <button class="pill-btn" data-lvl="all">Tümü</button>
+            <button class="pill-btn" data-lvl="Yeni başlayan">Yeni başlayan</button>
+            <button class="pill-btn" data-lvl="Orta">Orta</button>
+            <button class="pill-btn" data-lvl="İleri">İleri</button>
           </div>
           <label class="cut-toggle" id="cutToggleLabel">
             <input type="checkbox" id="cutModeToggle">
@@ -193,50 +166,20 @@
       </div>
     </section>
 
-    <!-- 02.B: EVDE SPOR SİSTEMİ (EKİPMAN SEÇİCİ) -->
     <section class="section" id="evde-spor">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="eyebrow">02.B · EV ANTRENMAN SİSTEMİ</span>
+            <span class="eyebrow">03 · EV ANTRENMAN SİSTEMİ</span>
             <h2 class="section-title">Elindeki Malzemelere Göre Ev Programını Oluştur</h2>
           </div>
-          <p class="section-desc">
-            Evde 100 şınavlık kardiyo rutinleri yerine mekanik gerilimi yüksek, aktif yetersizliği çözen gerçek hipertrofi hareketleri. Elindeki ekipmanları işaretle, programın anında güncellensin.
-          </p>
+          <p class="section-desc">Yüzlerce tekrarlık kardiyo rutinleri yerine zorlayıcı hipertrofi hareketleri. Ekipmanlarını işaretle, program anında güncellensin.</p>
         </div>
-
-        <div class="equip-grid" id="homeEquipGrid">
-          <label class="equip-chip selected">
-            <input type="checkbox" value="bodyweight" checked disabled>
-            <span>Vücut Ağırlığı (Temel)</span>
-          </label>
-          <label class="equip-chip selected">
-            <input type="checkbox" value="dumbbell" checked>
-            <span>Ayarlanabilir Dambıl</span>
-          </label>
-          <label class="equip-chip">
-            <input type="checkbox" value="band">
-            <span>Direnç Bandı (15-25 kg)</span>
-          </label>
-          <label class="equip-chip">
-            <input type="checkbox" value="pullup">
-            <span>Barfiks Barı</span>
-          </label>
-          <label class="equip-chip">
-            <input type="checkbox" value="bench">
-            <span>Ayarlanabilir Sehpa (Bench)</span>
-          </label>
-          <label class="equip-chip">
-            <input type="checkbox" value="abroller">
-            <span>Ab Roller (Karın Tekeri)</span>
-          </label>
-        </div>
-
+        <div class="equip-grid" id="homeEquipGrid"></div>
         <div class="program-controls">
           <div class="filter-group" id="homeSplitFilters">
             <span class="filter-label">Haftalık Düzen:</span>
-            <button class="pill-btn active" data-split="3">3 Gün Full Body</button>
+            <button class="pill-btn" data-split="3">3 Gün Full Body</button>
             <button class="pill-btn" data-split="4">4 Gün Upper / Lower</button>
           </div>
           <label class="cut-toggle" id="homeCutLabel">
@@ -244,262 +187,132 @@
             <span>Definasyon Modu (1-2 Sert Set)</span>
           </label>
         </div>
-
         <div class="program-detail" id="homeProgramOutput"></div>
       </div>
     </section>
 
-    <!-- 03: BİLİMSEL ÖLÇÜM LABORATUVARI (4 GERÇEK ARAÇ) -->
-    <section class="section" id="olcum">
+    <div class="group-band" id="grup-olc"><div class="container"><span class="group-k">Ölç</span><span class="group-d">Vücut, kuvvet ve nabız hesaplayıcıları</span></div></div>
+    <section class="section section--surface" id="olcum">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="eyebrow">03 · BİLİMSEL ÖLÇÜM LABORATUVARI</span>
-            <h2 class="section-title">Doğrulanmış Vücut ve Kuvvet Ölçüm Araçları</h2>
+            <span class="eyebrow">04 · ÖLÇÜM LABORATUVARI</span>
+            <h2 class="section-title">Vücut ve Kuvvet Hesaplayıcıları</h2>
           </div>
-          <p class="section-desc">
-            Bilimsel temeli olmayan somatotip veya BIA tartı tahminleri yerine klinik ve sportif literatürde geçerliliği kanıtlanmış 4 ölçüm sistemi. Verilerin cihazında otomatik saklanır.
-          </p>
+          <p class="section-desc">Yaygın kullanılan 4 hesaplama yöntemi. Formüllerin kaynağı sonuçların altında; yorum eşikleri yaklaşık değerdir. Girdiğin değerler yalnızca bu cihazda saklanır.</p>
         </div>
+        <div class="lab-tabs" id="labTabs" role="tablist"></div>
+        <div id="lab"></div>
+      </div>
+    </section>
 
-        <div class="lab-tabs" id="labTabs" role="tablist">
-          <button class="pill-btn active" data-lab="comp" role="tab" aria-selected="true">01 · Kompozisyon, WHtR &amp; Recomp</button>
-          <button class="pill-btn" data-lab="onerm" role="tab" aria-selected="false">02 · 1RM &amp; RIR Yük Tablosu</button>
-          <button class="pill-btn" data-lab="dots" role="tab" aria-selected="false">03 · Kuvvet Seviyesi &amp; DOTS</button>
-          <button class="pill-btn" data-lab="hr" role="tab" aria-selected="false">04 · Karvonen Nabız Bölgeleri</button>
-        </div>
-
-        <!-- TAB 1: BODY COMP + WHTR + FFMI + TDEE -->
-        <div class="lab-panel active" id="lab-comp">
-          <div class="calc-layout">
-            <div class="calc-card">
-              <h3 style="font-size: 1.2rem; margin-bottom: 18px;">Antropometrik Ölçümlerin</h3>
-              <div class="form-grid">
-                <div class="field field--full">
-                  <label for="calcGender">Cinsiyet</label>
-                  <select id="calcGender">
-                    <option value="male">Erkek</option>
-                    <option value="female">Kadın</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="calcHeight">Boy (cm)</label>
-                  <input type="number" id="calcHeight" value="180" min="140" max="220">
-                </div>
-                <div class="field">
-                  <label for="calcWeight">Kilo (kg)</label>
-                  <input type="number" id="calcWeight" value="80" min="40" max="180" step="0.5">
-                </div>
-                <div class="field">
-                  <label for="calcWaist">Bel Çevresi (cm)</label>
-                  <input type="number" id="calcWaist" value="84" min="50" max="160" step="0.5">
-                </div>
-                <div class="field">
-                  <label for="calcNeck">Boyun Çevresi (cm)</label>
-                  <input type="number" id="calcNeck" value="38" min="25" max="60" step="0.5">
-                </div>
-                <div class="field field--full" id="hipField" style="display: none;">
-                  <label for="calcHip">Kalça Çevresi (cm - Kadın US Navy)</label>
-                  <input type="number" id="calcHip" value="98" min="65" max="160" step="0.5">
-                </div>
-                <div class="field field--full">
-                  <label for="calcActivity">Gerçek Aktivite &amp; Günlük Adım</label>
-                  <select id="calcActivity">
-                    <option value="1.3">Düşük (Masa başı, 3-5 bin adım, haftada 2-3 idman)</option>
-                    <option value="1.45" selected>Orta (7-9 bin adım, haftada 3-4 bacak içeren idman)</option>
-                    <option value="1.6">Yüksek (10-12 bin adım, haftada 4-5 sert idman)</option>
-                    <option value="1.75">Çok Yüksek (Fiziksel iş veya günde 15 bin+ adım)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-            <div class="calc-card" id="calcResults"></div>
+    <div class="group-band" id="grup-ogren"><div class="container"><span class="group-k">Öğren</span><span class="group-d">İlkeler, kaslar, takviyeler, yaşam ve kaynaklar</span></div></div>
+    <section class="section" id="bilim">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">05 · HİPERTROFİ MEKANİĞİ</span>
+            <h2 class="section-title">Kas Gelişiminin 6 Temel Kuralı</h2>
           </div>
+          <p class="section-desc">Kas büyümesini ve kuvvet artışını belirleyen parametreler. Her kartın altında dayandığı hakemli yayınlar var.</p>
         </div>
+        <div class="pillars-grid" id="rules"></div>
 
-        <!-- TAB 2: 1RM & RIR LOAD TABLE -->
-        <div class="lab-panel" id="lab-onerm">
-          <div class="calc-layout">
-            <div class="calc-card">
-              <h3 style="font-size: 1.2rem; margin-bottom: 18px;">Çalışma Setinden 1RM Hesapla</h3>
-              <div class="form-grid">
-                <div class="field">
-                  <label for="rmWeight">Kaldırılan Ağırlık (kg)</label>
-                  <input type="number" id="rmWeight" value="90" min="10" max="400" step="2.5">
-                </div>
-                <div class="field">
-                  <label for="rmReps">Yapılan Tekrar (1-15)</label>
-                  <input type="number" id="rmReps" value="6" min="1" max="15">
-                </div>
-                <div class="field field--full">
-                  <label for="rmRir">Cepte Kalan Tekrar (RIR)</label>
-                  <select id="rmRir">
-                    <option value="0">RIR 0 (Tam tükeniş / RPE 10)</option>
-                    <option value="1" selected>RIR 1 (1 tekrar daha çıkardı / RPE 9)</option>
-                    <option value="2">RIR 2 (2 tekrar daha çıkardı / RPE 8)</option>
-                    <option value="3">RIR 3 (3 tekrar daha çıkardı / RPE 7)</option>
-                  </select>
-                </div>
-              </div>
-              <p style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 16px;">
-                Hesaplama, düşük ve orta tekrar aralıklarında (1-10 tekrar) en tutarlı sonuç veren <strong>Epley</strong> ve <strong>Brzycki</strong> formüllerinin ortalamasını kullanır.
-              </p>
-            </div>
-            <div class="calc-card" id="rmResults"></div>
+        <div class="editorial-split">
+          <div class="editorial-photo">
+            <img src="assets/images/training_biomechanics.webp" alt="Göğüs destekli sırt çekişi yapan sporcu" width="1200" height="896" loading="lazy">
           </div>
-        </div>
-
-        <!-- TAB 3: RELATIVE STRENGTH & DOTS -->
-        <div class="lab-panel" id="lab-dots">
-          <div class="calc-layout">
-            <div class="calc-card">
-              <h3 style="font-size: 1.2rem; margin-bottom: 18px;">Temel Kaldırışların (1RM veya Tahmini)</h3>
-              <div class="form-grid">
-                <div class="field">
-                  <label for="dotsGender">Cinsiyet</label>
-                  <select id="dotsGender">
-                    <option value="male">Erkek</option>
-                    <option value="female">Kadın</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="dotsBw">Vücut Ağırlığı (kg)</label>
-                  <input type="number" id="dotsBw" value="80" min="40" max="180" step="0.5">
-                </div>
-                <div class="field">
-                  <label for="dotsSquat">Squat 1RM (kg)</label>
-                  <input type="number" id="dotsSquat" value="130" min="20" max="450" step="2.5">
-                </div>
-                <div class="field">
-                  <label for="dotsBench">Bench Press 1RM (kg)</label>
-                  <input type="number" id="dotsBench" value="100" min="15" max="300" step="2.5">
-                </div>
-                <div class="field">
-                  <label for="dotsDead">Deadlift 1RM (kg)</label>
-                  <input type="number" id="dotsDead" value="160" min="20" max="500" step="2.5">
-                </div>
-                <div class="field">
-                  <label for="dotsOhp">Overhead Press 1RM (kg)</label>
-                  <input type="number" id="dotsOhp" value="65" min="10" max="200" step="2.5">
-                </div>
-              </div>
-              <p style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 16px;">
-                <strong>DOTS</strong>, farklı vücut ağırlıklarındaki sporcuların göreceli kuvvetini Wilks'e göre daha dengeli kıyaslayan modern uluslararası powerlifting katsayısıdır.
-              </p>
-            </div>
-            <div class="calc-card" id="dotsResults"></div>
-          </div>
-        </div>
-
-        <!-- TAB 4: KARVONEN HEART RATE ZONES -->
-        <div class="lab-panel" id="lab-hr">
-          <div class="calc-layout">
-            <div class="calc-card">
-              <h3 style="font-size: 1.2rem; margin-bottom: 18px;">Karvonen (HRR) Nabız Profilin</h3>
-              <div class="form-grid">
-                <div class="field">
-                  <label for="hrAge">Yaş</label>
-                  <input type="number" id="hrAge" value="27" min="15" max="80">
-                </div>
-                <div class="field">
-                  <label for="hrRest">Dinlenik Nabız (BPM)</label>
-                  <input type="number" id="hrRest" value="62" min="38" max="110">
-                </div>
-              </div>
-              <p style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 16px;">
-                Dinlenik nabzı sabah uyanınca yataktan kalkmadan ölç. Karvonen yöntemi, basit (220 - yaş) tahmininden farklı olarak gerçek kondisyonunu (kalp hızı rezervini) hesaba katar.
-              </p>
-            </div>
-            <div class="calc-card" id="hrResults"></div>
+          <div>
+            <span class="eyebrow">05.B · BİLEŞİK VE İZOLE</span>
+            <h3 style="font-size: 1.75rem; margin-bottom: 14px;">Bileşikler Temeli Kurar, İzoleler Eksikleri Kapatır</h3>
+            <p style="color: var(--ink-secondary); margin-bottom: 16px;">
+              Bileşik hareketler gelişimin büyük kısmını sağlar. Ama iki eklemden geçen kaslar (rectus femoris, triceps uzun başı, gastrocnemius, hamstring) bileşiklerde bir uçtan uzayıp diğerinden kısaldığı için az çalışır. Bu kaslara izole hareket gerekir.
+            </p>
+            <p style="color: var(--ink-secondary); margin-bottom: 24px;">
+              Varsayılan tam hareket açıklığıdır. Kası esnemiş noktada yük altında bırakan hareketler daha çok büyütür.
+            </p>
+            <a href="#biyomekanik" class="btn btn-outline">12 Kas Grubunu İncele →</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 04: BİYOMEKANİK & AKTİF YETERSİZLİK ANSİKLOPEDİSİ -->
     <section class="section section--dark" id="biyomekanik">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="eyebrow">04 · BİYOMEKANİK ANSİKLOPEDİSİ</span>
-            <h2 class="section-title">11 Kas Grubu İçin En Verimli Hareketler</h2>
+            <span class="eyebrow">06 · BİYOMEKANİK ANSİKLOPEDİSİ</span>
+            <h2 class="section-title">12 Kas Grubu İçin En Verimli Hareketler</h2>
           </div>
-          <p class="section-desc">
-            İyi ve kötü egzersiz seçimi arasında hedef kas özelinde 5 ila 15 kata varan fark vardır. Bir kas grubu seçerek S-Tier hareketleri ve aktif yetersizlik çözümlerini gör.
-          </p>
+          <p class="section-desc">Haritada ya da listede bir kas grubu seç: en verimli hareketler, sık hatalar, haftalık set aralığı ve nedeni.</p>
         </div>
-
         <div class="muscle-layout">
-          <div class="muscle-nav" id="muscleNav"></div>
-          <div class="muscle-panel" id="musclePanel"></div>
+          <div class="muscle-side"><div id="bodyMap"></div><div class="muscle-nav" id="muscleNav"></div></div>
+          <div class="muscle-panel" id="musclePanel" aria-live="polite"></div>
         </div>
       </div>
     </section>
 
-    <!-- 05: TAKVİYELER & TESTOSTERON DENETİMİ -->
     <section class="section section--surface" id="takviyeler">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="eyebrow">05 · SUPPLEMENT TİER LİST &amp; HORMONLAR</span>
+            <span class="eyebrow">07 · TAKVİYELER VE HORMONLAR</span>
             <h2 class="section-title">İşe Yarayan Takviyeler ve Para Tuzakları</h2>
           </div>
-          <p class="section-desc">
-            Öne çıkan 15 supplementin kanıt düzeyine göre sınıflandırılması. Para tuzağı olan ürünleri filtrele ve testosteron sağlığını etkileyen 7 temel alışkanlığı denetle.
-          </p>
+          <p class="section-desc">Hakemli yayınlara göre üç grup: işe yarar, duruma bağlı, gereksiz. Dozlar genel bilgidir; ilaç kullanıyorsan, hamileysen veya kronik hastalığın varsa önce hekime ya da eczacıya sor.</p>
         </div>
-
-        <div class="filter-group" id="suppFilters">
-          <button class="pill-btn active" data-tier="all">Tümü (15)</button>
-          <button class="pill-btn" data-tier="5-star">5 Yıldız · Temel</button>
-          <button class="pill-btn" data-tier="4-star">4 Yıldız · İhtiyaca Göre</button>
-          <button class="pill-btn" data-tier="trap">Para Tuzağı · Alma</button>
-        </div>
-
+        <div class="filter-group" id="suppFilters"></div>
         <div class="supp-grid" id="suppGrid"></div>
-
         <div class="audit-grid">
           <div>
             <span class="eyebrow">HORMONAL SAĞLIK KONTROLÜ</span>
-            <h3 style="font-size: 1.55rem; margin-bottom: 16px;">Testosteronu Koruyan 7 Alışkanlık Denetimi</h3>
+            <h3 style="font-size: 1.55rem; margin-bottom: 16px;">Testosteronu Koruyan 7 Alışkanlık</h3>
             <div class="checklist" id="testoChecklist"></div>
           </div>
-          <div class="calc-card" id="testoScoreCard"></div>
+          <div class="calc-card" id="testoScoreCard" aria-live="polite"></div>
         </div>
       </div>
     </section>
 
-    <!-- 06: BESLENME, UYKU & SAKATLIK REHBERLERİ -->
     <section class="section" id="rehberler">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="eyebrow">06 · YAŞAM TARZI &amp; UZUN ÖMÜR</span>
+            <span class="eyebrow">08 · YAŞAM TARZI</span>
             <h2 class="section-title">Beslenme, Uyku, Kardiyo ve Sakatlık Rehberi</h2>
           </div>
-          <p class="section-desc">
-            Sadece salonun içindeki 1 saat değil, günün kalan 23 saatini yöneten bilimsel protokoller.
-          </p>
+          <p class="section-desc">Salondaki 1 saat kadar günün kalan 23 saati de önemli.</p>
         </div>
-
-        <div class="guide-tabs" id="guideTabs">
-          <button class="pill-btn active" data-guide="nutrition">Beslenme &amp; Recomp</button>
-          <button class="pill-btn" data-guide="sleep">Uyku &amp; Kardiyo</button>
-          <button class="pill-btn" data-guide="injury">Sakatlık, Tendon &amp; Ekipman</button>
-        </div>
-
+        <div class="guide-tabs" id="guideTabs"></div>
         <div class="guide-panel" id="guidePanel"></div>
       </div>
     </section>
+
+    <section class="section section--surface" id="kaynaklar">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">09 · KAYNAKLAR VE KARŞILAŞTIRMA</span>
+            <h2 class="section-title">Yaygın İddialar, Araştırmalar Ne Diyor?</h2>
+          </div>
+          <p class="section-desc" id="srcLead"></p>
+        </div>
+        <div class="legend"><span class="ev guclu"><i></i><i></i><i></i>Doğru</span><span class="ev karisik"><i></i><i></i><i></i>Kısmen doğru</span><span class="ev zayif"><i></i><i></i><i></i>Desteklenmiyor</span></div>
+        <div class="filter-group" id="srcFilters"></div>
+        <div class="claims-grid" id="claims"></div>
+        <details class="src-more"><summary id="refHead">Yayın listesi</summary><ol id="refList"></ol></details>
+      </div>
+    </section>
+
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
         <div class="footer-title">KUVVET</div>
-        <p style="max-width: 460px;">
-          Doğal kuvvet gelişimi, hipertrofi biyomekaniği ve doğrulanmış antropometrik ölçüm sistemleri üzerine kurulu bağımsız spor bilimi platformu.
-        </p>
+        <p style="max-width: 460px;">Doğal kuvvet gelişimi, hipertrofi ve vücut ölçümü üzerine kaynak gösteren bir antrenman sitesi.</p>
+        <p class="footer-note">Bu site genel bilgi verir, tıbbi tavsiye değildir. Ağrı, sakatlık, kronik hastalık veya hamilelik varsa önce hekime ya da fizyoterapiste danış.</p>
       </div>
       <div class="mono" style="font-size: 0.78rem; line-height: 1.9;">
         <div>ÖLÇÜM: US NAVY · WHtR · FFMI · DOTS · KARVONEN</div>
@@ -509,15 +322,17 @@
     </div>
   </footer>
 
-  <!-- Mobil Alt Hızlı Navigasyon Çubuğu -->
   <nav class="mobile-dock" aria-label="Mobil hızlı menü">
-    <a href="#programlar">Program</a>
-    <a href="#evde-spor">Evde Spor</a>
-    <a href="#olcum">Ölçüm Lab</a>
-    <a href="#biyomekanik">Kaslar</a>
+    <a href="#gunluk"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4z"/><path d="M8 3v4M16 3v4M4 10h16M8 14l2 2 4-4"/></svg><span>Günlük</span></a>
+    <a href="#olustur"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>Oluştur</span></a>
+    <a href="#programlar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Programlar</span></a>
+    <a href="#olcum"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg><span>Ölç</span></a>
+    <button type="button" data-search><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Ara</span></button>
   </nav>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=2"></script>
+  <script src="kaynaklar.js"></script>
+  <script src="kas3d-liste.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

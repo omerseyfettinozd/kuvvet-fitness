@@ -124,8 +124,23 @@
   const cutSets = (n, on) => (on ? Math.max(1, Math.min(2, n - 1)) : n);
   const withCut = (days, on) => days.map((d) => ({ ...d, ex: d.ex.map((x) => ({ ...x, sets: cutSets(x.sets, on) })) }));
   const btnVideo = (url, name) => (url ? `<a class="btn-video" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(name)} gerçek insan videosu"><span aria-hidden="true">▶</span> Gerçek video</a>` : "");
+  const videoFor = (x) => {
+    if (!x) return "";
+    if (x.video) return x.video;
+    const B = K.builder, vids = B.videos || {};
+    if (x.id && x.id !== CUSTOM && vids[x.id]) return vids[x.id];
+    const nm = String(x.name || x.n || "").toLocaleLowerCase("tr");
+    const cat = x.cat || P2C[x.p] || "";
+    const hit = B.lib.filter((o) => (!cat || o.cat === cat) && nm.includes(o.name.toLocaleLowerCase("tr"))).sort((p, q) => q.name.length - p.name.length)[0]
+      || B.lib.filter((o) => nm.includes(o.name.toLocaleLowerCase("tr"))).sort((p, q) => q.name.length - p.name.length)[0];
+    return hit && vids[hit.id] ? vids[hit.id] : "";
+  };
+  const isBwEx = (e) => {
+    const B = K.builder, lib = e.id && B.lib.find((o) => o.id === e.id);
+    return (lib && lib.eq === "vucut") || /şınav|barfiks|chin-up|nordic|crunch|havlu|su şişesi|çanta|vücut ağırlığı|calf raise|split squat|glute bridge|dips|sissy/i.test(e.n || e.name || "");
+  };
   const exActions = (x) => {
-    const a = (x.id ? btn3d(x.id) : "") + btnVideo(x.video, x.name);
+    const v = videoFor(x), a = (x.id ? btn3d(x.id) : "") + btnVideo(v, x.name);
     return a ? `<div class="ex-actions">${a}</div>` : "";
   };
   const daysHtml = (days, head) => `<div class="days-grid">` + days.map((d) => `<div class="day-card"><div class="day-card-head"><h4>${d.title}</h4><span class="mono" style="font-size: 0.72rem; color: var(--ink-secondary);">${d.focus || ""}${d.x !== 1 ? `${d.focus ? " · " : ""}haftada ort. ${tr(d.x)} kez` : ""}</span></div><table class="day-table"><thead><tr><th>${head}</th><th>Set × Tekrar</th></tr></thead><tbody>` +
@@ -304,7 +319,7 @@
       (injOf(x).length ? `<span class="b-injnote">${injOf(x).join(", ")} ağrısında sorun çıkarabilir · <button class="b-link" ${A("alt")}>alternatif öner</button></span>` : "") + `</div>` +
       `<div class="b-ctl"><div class="b-step"><button ${A("minus")} aria-label="Set azalt">−</button><span class="mono">${x.sets}${bst.cut ? `<small>→${xSets(x)}</small>` : ""}</span><button ${A("plus")} aria-label="Set artır">+</button></div><span class="b-x mono">×</span><input class="mono" ${A("reps")} value="${esc(x.reps)}" aria-label="Tekrar aralığı" maxlength="9">` +
       `<div class="b-move"><button ${A("more")} aria-label="Not, RIR, dinlenme ve teknik" aria-expanded="${openRows.has(k)}" class="${openRows.has(k) || x.note || x.rir !== "" || x.rest ? "on" : ""}">⋯</button><button ${A("del")} aria-label="${esc(xName(x))} sil">×</button></div></div>` +
-      (openRows.has(k) ? `<div class="b-more">${sel(`${A("rir")} aria-label="Cepte kalan tekrar"`, RIRS, x.rir)}${sel(`${A("rest")} aria-label="Dinlenme"`, RESTS.map((s) => [s, s ? `Dinlenme ${restLabel(s)}` : `Dinlenme otomatik (${restLabel(BD.cats[x.cat].c ? 150 : 90)})`]), x.rest)}<input ${A("note")} value="${esc(x.note)}" placeholder="Not: tempo, tutuş, ağırlık…" aria-label="Hareket notu" maxlength="80"><label class="b-sscheck"><input type="checkbox" ${A("ss")} ${x.ss ? "checked" : ""}> Sonraki hareketle süperset</label>${!isC && BD.tech[x.id] ? `<ul class="b-tech"><li class="b-tech-k">Teknik</li>${BD.tech[x.id].map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}${!isC ? btn3d(x.id) : ""}</div>` : "") + `</div>`;
+      (openRows.has(k) ? `<div class="b-more">${sel(`${A("rir")} aria-label="Cepte kalan tekrar"`, RIRS, x.rir)}${sel(`${A("rest")} aria-label="Dinlenme"`, RESTS.map((s) => [s, s ? `Dinlenme ${restLabel(s)}` : `Dinlenme otomatik (${restLabel(BD.cats[x.cat].c ? 150 : 90)})`]), x.rest)}<input ${A("note")} value="${esc(x.note)}" placeholder="Not: tempo, tutuş, ağırlık…" aria-label="Hareket notu" maxlength="80"><label class="b-sscheck"><input type="checkbox" ${A("ss")} ${x.ss ? "checked" : ""}> Sonraki hareketle süperset</label>${!isC && BD.tech[x.id] ? `<ul class="b-tech"><li class="b-tech-k">Teknik</li>${BD.tech[x.id].map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}<div class="ex-actions">${!isC ? btn3d(x.id) : ""}${btnVideo(videoFor(x), xName(x))}</div></div>` : "") + `</div>`;
   }
 
   // Adımlar: şablon ve ekipman seçildikten sonra tek satıra kapanır.
@@ -794,9 +809,10 @@
           return `<div class="w-ex"><div class="w-exhead"><h4>${esc(e.n)}</h4><span class="mono">${e.sets.length} × ${esc(e.reps)}${e.rir !== "" && e.rir != null ? ` · RIR ${esc(e.rir)}` : ""}</span></div>` +
             (last ? `<p class="w-meta">Geçen sefer (${fmtDate(last.date)}): ${last.sets.map((q) => `${tr(q.kg)}×${q.reps}`).join(", ")}</p>` : `<p class="w-meta">İlk kayıt: rahatça ${range(e.reps)[1]} tekrar yapabildiğin, 2-3 tekrar cepte kalan bir ağırlıkla başla.</p>`) +
             (sg ? `<p class="w-sug">${sg.txt}</p>` : "") + (e.ss && draft.ex[ei + 1] ? `<p class="w-meta"><strong>Süperset:</strong> setler arasında ${esc(draft.ex[ei + 1].n)} ile dönüşümlü yap.</p>` : "") +
-            (BD.tech[e.id] ? `<details class="w-tech"><summary>Teknik</summary><ul>${BD.tech[e.id].map((t) => `<li>${t}</li>`).join("")}</ul>${btn3d(e.id)}</details>` : btn3d(e.id)) +
+            (BD.tech[e.id] ? `<details class="w-tech"><summary>Teknik</summary><ul>${BD.tech[e.id].map((t) => `<li>${t}</li>`).join("")}</ul><div class="ex-actions">${btn3d(e.id)}${btnVideo(videoFor(e), e.n)}</div></details>` : `<div class="ex-actions">${btn3d(e.id)}${btnVideo(videoFor(e), e.n)}</div>`) +
+            (isBwEx(e) ? `<p class="w-meta"><strong>Kilo girişi:</strong> Kendi kilon + varsa üstüne eklediğin ağırlığı (çanta, dambıl, yelek) yaz.</p>` : "") +
             (wu.length ? `<p class="w-meta">Isınma: boş bar × 10 · ${wu.map(([w, r]) => `${tr(w)} × ${r}`).join(" · ")} <span class="w-un">(uygulama önerisi)</span></p>` : "") +
-            `<div class="w-sets">${e.sets.map((q, si) => `<div class="w-set${q.done ? " done" : ""}"><span class="mono">${si + 1}</span><label><input inputmode="decimal" data-w="kg" data-e="${ei}" data-s="${si}" value="${esc(q.kg)}" aria-label="${si + 1}. set kilo"><span>kg</span></label><label><input inputmode="numeric" data-w="reps" data-e="${ei}" data-s="${si}" value="${esc(q.reps)}" placeholder="${esc(e.reps)}" aria-label="${si + 1}. set tekrar"><span>tekrar</span></label><button class="w-check" data-w="done" data-e="${ei}" data-s="${si}" aria-pressed="${q.done}" aria-label="${si + 1}. seti tamamla">${q.done ? "✓" : ""}</button></div>`).join("")}</div>` +
+            `<div class="w-sets">${e.sets.map((q, si) => `<div class="w-set${q.done ? " done" : ""}"><span class="mono">${si + 1}</span><label><input inputmode="decimal" data-w="kg" data-e="${ei}" data-s="${si}" value="${esc(q.kg)}" placeholder="${isBwEx(e) ? "kendi kilon + ek" : ""}" aria-label="${si + 1}. set kilo"><span>kg</span></label><label><input inputmode="numeric" data-w="reps" data-e="${ei}" data-s="${si}" value="${esc(q.reps)}" placeholder="${esc(e.reps)}" aria-label="${si + 1}. set tekrar"><span>tekrar</span></label><button class="w-check" data-w="done" data-e="${ei}" data-s="${si}" aria-pressed="${q.done}" aria-label="${si + 1}. seti tamamla">${q.done ? "✓" : ""}</button></div>`).join("")}</div>` +
             `<div class="w-exfoot"><button class="b-link" data-w="addset" data-e="${ei}">+ set ekle</button>${e.sets.length > 1 ? `<button class="b-link" data-w="delset" data-e="${ei}">son seti sil</button>` : ""}</div></div>`;
         }).join("");
     } else if (wTab === "gecmis") {
@@ -907,9 +923,10 @@
       (last ? `<p class="w-meta">Geçen sefer: ${last.sets.map((q) => `${tr(q.kg)}×${q.reps}`).join(", ")}</p>` : "") + (sg ? `<p class="w-sug">${sg.txt}</p>` : "") +
       (wu.length ? `<p class="w-meta">Isınma: boş bar × 10 · ${wu.map(([w, r]) => `${tr(w)} × ${r}`).join(" · ")}</p>` : "") +
       (e.ss && draft.ex[sIdx + 1] ? `<p class="w-meta"><strong>Süperset:</strong> ${esc(draft.ex[sIdx + 1].n)} ile dönüşümlü.</p>` : "") +
-      (BD.tech[e.id] ? `<details class="w-tech"><summary>Teknik</summary><ul>${BD.tech[e.id].map((t) => `<li>${t}</li>`).join("")}</ul>${btn3d(e.id)}</details>` : btn3d(e.id)) +
+      (BD.tech[e.id] ? `<details class="w-tech"><summary>Teknik</summary><ul>${BD.tech[e.id].map((t) => `<li>${t}</li>`).join("")}</ul><div class="ex-actions">${btn3d(e.id)}${btnVideo(videoFor(e), e.n)}</div></details>` : `<div class="ex-actions">${btn3d(e.id)}${btnVideo(videoFor(e), e.n)}</div>`) +
+      (isBwEx(e) ? `<p class="w-meta"><strong>Kilo girişi:</strong> Kendi kilon + varsa üstüne eklediğin ağırlığı (çanta, dambıl, yelek) yaz.</p>` : "") +
       `<div class="salon-sets">${e.sets.map((q, si) => `<div class="salon-set${q.done ? " done" : ""}"><span class="mono">${si + 1}</span>` +
-        `<div class="salon-num"><button data-s="kg-" data-i="${si}" aria-label="Ağırlığı azalt">−</button><input inputmode="decimal" data-s="kg" data-i="${si}" value="${esc(q.kg)}" aria-label="${si + 1}. set kilo"><span>kg</span><button data-s="kg+" data-i="${si}" aria-label="Ağırlığı artır">+</button></div>` +
+        `<div class="salon-num"><button data-s="kg-" data-i="${si}" aria-label="Ağırlığı azalt">−</button><input inputmode="decimal" data-s="kg" data-i="${si}" value="${esc(q.kg)}" placeholder="${isBwEx(e) ? "kendi kilon + ek" : ""}" aria-label="${si + 1}. set kilo"><span>kg</span><button data-s="kg+" data-i="${si}" aria-label="Ağırlığı artır">+</button></div>` +
         `<div class="salon-num"><button data-s="r-" data-i="${si}" aria-label="Tekrarı azalt">−</button><input inputmode="numeric" data-s="reps" data-i="${si}" value="${esc(q.reps)}" placeholder="${esc(String(range(e.reps)[0]))}" aria-label="${si + 1}. set tekrar"><span>tkr</span><button data-s="r+" data-i="${si}" aria-label="Tekrarı artır">+</button></div>` +
         `<button class="salon-check" data-s="done" data-i="${si}" aria-pressed="${q.done}" aria-label="${si + 1}. seti tamamla">${q.done ? "✓" : "Bitti"}</button></div>`).join("")}</div>` +
       `<div class="w-exfoot"><button class="b-link" data-s="addset">+ set ekle</button>${e.sets.length > 1 ? `<button class="b-link" data-s="delset">son seti sil</button>` : ""}</div></div>` +

@@ -1897,6 +1897,10 @@ html.salon-on, html.salon-on body { overflow: hidden; }
 .btn-video { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border: 1px solid var(--border-light); border-radius: 999px; background: transparent; color: var(--ink-primary); font: 600 0.82rem/1.2 var(--font-body); text-decoration: none; transition: border-color .15s, background .15s, color .15s; }
 .btn-video:hover, .btn-video:focus-visible { border-color: var(--ink-primary); background: var(--bg-surface); }
 .btn-video span { font-size: 0.78em; }
+.seg-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: var(--bg-paper); border: 1px solid var(--border-light); border-radius: var(--radius-sm); }
+.seg-switch button { padding: 9px 10px; border: 0; border-radius: calc(var(--radius-sm) - 3px); background: transparent; color: var(--ink-secondary); font: 600 0.86rem/1.25 var(--font-body); cursor: pointer; transition: background .15s, color .15s; }
+.seg-switch button.active { background: var(--ink-primary); color: var(--bg-paper); }
+.seg-desc { margin: 6px 0 0; font-size: 0.82rem; color: var(--ink-secondary); line-height: 1.45; }
 .btn-3d { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 12px; border: 1px solid var(--accent-terracotta); border-radius: 999px; background: transparent; color: var(--accent-terracotta); font: 600 0.82rem/1.2 var(--font-body); cursor: pointer; transition: background .15s, color .15s; }
 .btn-3d:hover, .btn-3d:focus-visible { background: var(--accent-terracotta); color: #fff; }
 .btn-3d span { font-size: 0.95em; }

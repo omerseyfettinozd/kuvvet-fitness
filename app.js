@@ -1062,7 +1062,7 @@
         const b = $("[data-cutlink]", box); if (b) b.addEventListener("click", () => { bst.cut = true; bSave(); renderBuilder(); goPanel("olustur"); toast("Oluşturucuda definasyon modu açıldı"); });
         const s = $("[data-savemeas]", box); if (s) s.addEventListener("click", () => { const m = { date: today(), ...lastMeas }, prev = meas.slice(); meas = meas.filter((x) => x.date !== m.date).concat(m).sort((x, y) => (x.date < y.date ? -1 : 1)); store.set(MEASK, meas); renderW(); toast("Ölçüm günlüğe kaydedildi", () => { meas = prev; store.set(MEASK, meas); renderW(); }); });
       } },
-    rm: { name: "02 · 1RM & Bar Yükleme", title: "Çalışma Setinden 1RM Hesapla", fields: [N("rmW", "Plaka / kaldırılan ağırlık (kg)", 70, 2, 500), N("rmR", "Yapılan tekrar (1-15)", 6, 1, 15), { id: "rmMode", label: "Girilen ağırlık türü", full: true, def: "plates", opts: [["plates", "Yalnızca plakalar (bar ağırlığı üstüne eklenir)"], ["total", "Toplam ağırlık (bar + plakalar)"]] }, { id: "rmRir", label: "Cepte kalan tekrar (RIR)", full: true, def: "1", opts: [["0", "RIR 0 (tam tükeniş / RPE 10)"], ["1", "RIR 1 (1 tekrar daha çıkardı / RPE 9)"], ["2", "RIR 2 (RPE 8)"], ["3", "RIR 3 (RPE 7)"]] }, { id: "rmBar", label: "Bar ağırlığı", full: true, def: "20", opts: [["20", "20 kg (olimpik)"], ["15", "15 kg (kadın olimpik)"], ["10", "10 kg (kısa bar)"], ["0", "0 kg (dambıl / makine)"]] }],
+    rm: { name: "02 · 1RM & Bar Yükleme", title: "Çalışma Setinden 1RM Hesapla", fields: [{ id: "rmMode", label: "Hesaplama yöntemi", full: true, def: "plates", seg: [["plates", "Yalnızca plakalar", "Bara taktığın plakaların ağırlığını gir; seçtiğin bar ağırlığı otomatik üstüne eklenir."], ["total", "Toplam (bar + plakalar)", "Bar dahil toplam ağırlığı gir; bar ağırlığı seçimi yalnızca plaka dağılımını gösterir."]] }, N("rmW", "Ağırlık (kg)", 70, 2, 500), N("rmR", "Yapılan tekrar (1-15)", 6, 1, 15), { id: "rmRir", label: "Cepte kalan tekrar (RIR)", full: true, def: "1", opts: [["0", "RIR 0 (tam tükeniş / RPE 10)"], ["1", "RIR 1 (1 tekrar daha çıkardı / RPE 9)"], ["2", "RIR 2 (RPE 8)"], ["3", "RIR 3 (RPE 7)"]] }, { id: "rmBar", label: "Bar ağırlığı", full: true, def: "20", opts: [["20", "20 kg (olimpik)"], ["15", "15 kg (kadın olimpik)"], ["10", "10 kg (kısa bar)"], ["0", "0 kg (dambıl / makine)"]] }],
       hint: "Epley ve Brzycki formüllerinin ortalaması. Plaka ağırlığını tek başına giriyorsan 'Yalnızca plakalar'ı seç; bar ağırlığı otomatik eklenir. Tablodaki bir ağırlığa tıkla, bar yüklensin.",
       run(f) {
         const r = Math.round(f.rmR) + Number(f.rmRir), bar = Number(f.rmBar), wEff = f.rmMode === "plates" ? f.rmW + bar : f.rmW;
@@ -1104,15 +1104,32 @@
       $("#labTabs").innerHTML = Object.entries(LABS).map(([k, l]) => `<button class="pill-btn ${k === lab ? "active" : ""}" role="tab" id="tab-${k}" aria-selected="${k === lab}" data-k="${k}">${l.name}</button>`).join("");
       $$("#labTabs button").forEach((b) => b.addEventListener("click", () => { lab = b.dataset.k; barKg = 0; store.set("kuvvet_lab", lab); renderLab(); $("#tab-" + lab).focus(); }));
       $("#lab").innerHTML = `<div class="calc-layout"><div class="calc-card"><h3 style="font-size: 1.2rem; margin-bottom: 18px;">${L.title}</h3><form class="form-grid" novalidate>` +
-        L.fields.map((f) => `<div class="field${f.full ? " field--full" : ""}" data-f="${f.id}"><label for="f-${f.id}">${f.label}</label>` + (f.opts ? `<select id="f-${f.id}">${f.opts.map(([v, t]) => `<option value="${v}"${String(raw(f)) === v ? " selected" : ""}>${t}</option>`).join("")}</select>` : `<input id="f-${f.id}" inputmode="decimal" autocomplete="off" value="${esc(String(raw(f)).replace(".", ","))}" aria-describedby="e-${f.id}"><span class="field-err" id="e-${f.id}"></span>`) + `</div>`).join("") +
+        L.fields.map((f) => {
+          if (f.seg) {
+            const cur = String(raw(f)), hit = f.seg.find((x) => x[0] === cur) || f.seg[0];
+            return `<div class="field field--full" data-f="${f.id}"><span>${f.label}</span><div class="seg-switch" role="group" aria-label="${f.label}">${f.seg.map(([v, t]) => `<button type="button" data-seg="${f.id}" data-v="${v}" class="${v === hit[0] ? "active" : ""}" aria-pressed="${v === hit[0]}">${t}</button>`).join("")}</div><p class="seg-desc" id="d-${f.id}">${hit[2]}</p></div>`;
+          }
+          return `<div class="field${f.full ? " field--full" : ""}" data-f="${f.id}"><label for="f-${f.id}">${f.label}</label>` + (f.opts ? `<select id="f-${f.id}">${f.opts.map(([v, t]) => `<option value="${v}"${String(raw(f)) === v ? " selected" : ""}>${t}</option>`).join("")}</select>` : `<input id="f-${f.id}" inputmode="decimal" autocomplete="off" value="${esc(String(raw(f)).replace(".", ","))}" aria-describedby="e-${f.id}"><span class="field-err" id="e-${f.id}"></span>`) + `</div>`;
+        }).join("") +
         `</form><p class="calc-note">${L.hint}</p></div><div class="calc-card" id="res" aria-live="polite"></div></div>`;
       $("#lab form").addEventListener("submit", (e) => e.preventDefault());
-      L.fields.forEach((f) => { const el = $("#f-" + f.id), fn = (e) => { form[f.id] = e.target.value; store.set("kuvvet_form_v2", form); if (f.id !== "rmBar") barKg = 0; renderLab(false); }; el.addEventListener("input", fn); if (f.opts) el.addEventListener("change", fn); });
+      L.fields.forEach((f) => {
+        if (f.seg) {
+          $$(`[data-seg="${f.id}"]`, $("#lab")).forEach((b) => b.addEventListener("click", () => {
+            form[f.id] = b.dataset.v; store.set("kuvvet_form_v2", form); barKg = 0;
+            $$(`[data-seg="${f.id}"]`, $("#lab")).forEach((q) => { const on = q === b; q.classList.toggle("active", on); q.setAttribute("aria-pressed", String(on)); });
+            const hit = f.seg.find((x) => x[0] === b.dataset.v); if (hit) $(`#d-${f.id}`).textContent = hit[2];
+            renderLab(false);
+          }));
+          return;
+        }
+        const el = $("#f-" + f.id), fn = (e) => { form[f.id] = e.target.value; store.set("kuvvet_form_v2", form); if (f.id !== "rmBar") barKg = 0; renderLab(false); }; el.addEventListener("input", fn); if (f.opts) el.addEventListener("change", fn);
+      });
     }
     const vals = {}; let bad = 0;
-    L.fields.forEach((f) => { if (f.opts) vals[f.id] = String(raw(f)); });
+    L.fields.forEach((f) => { if (f.opts || f.seg) vals[f.id] = String(raw(f)); });
     L.fields.forEach((f) => {
-      const box = $(`[data-f="${f.id}"]`), on = !f.when || f.when(vals); box.hidden = !on; if (f.opts) return;
+      const box = $(`[data-f="${f.id}"]`), on = !f.when || f.when(vals); box.hidden = !on; if (f.opts || f.seg) return;
       const n = num(raw(f)), ok = String(raw(f)).trim() !== "" && Number.isFinite(n) && n >= f.min && n <= f.max; vals[f.id] = n;
       $("input", box).setAttribute("aria-invalid", String(on && !ok)); $(".field-err", box).textContent = on && !ok ? `${f.min} ile ${f.max} arasında bir değer gir` : ""; if (on && !ok) bad++;
     });

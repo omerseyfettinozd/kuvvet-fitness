@@ -1,19 +1,25 @@
-# KUVVET — Bilimsel Fitness, Antrenman Programları ve Ölçüm Laboratuvarı
+# KUVVET
 
-Kanıt temelli hipertrofi programları, 11 kas grubu biyomekaniği, ekipman seçimli ev antrenmanı oluşturucu ve doğrulanmış spor bilimi ölçüm araçlarını tek bir hızlı, mobil öncelikli web uygulamasında birleştiren bağımsız platform.
+Gün sayısına ve ekipmana göre antrenman programı, şablondan kendi programını kurma aracı, kas başına haftalık set hesabı, bar yükleyici, 1RM, yağ oranı, DOTS ve nabız araçları.
+Önerilerin hangi Ağırsağlam videosundan geldiği ve hakemli yayınlarla karşılaştırması sitede `#kaynaklar` bölümünde.
 
-## Özellikler
+Canlı: https://omerseyfettinozd.github.io/kuvvet-fitness/
 
-- **6 Uygulanabilir Antrenman Sistemi:** 3 Gün Full Body, 4 Gün Upper/Lower, 5 Gün PPL+UL, 4 Gün Torso/Limbs, 5 Gün Geliştirilmiş PPL, 3 Gün Eklem Dostu PPL + **Definasyon/Koruma Modu** ve **Set Arası Dinlenme Sayacı**.
-- **Evde Spor Sistemi (Malzeme Seçici):** Elindeki malzemelere göre (veya sıfır ekipmanla ev eşyalarıyla) anlık güncellenen 3 ve 4 günlük ev programları.
-- **4 Sekmeli Bilimsel Ölçüm Laboratuvarı (`localStorage` kayıtlı):**
-  1. US Navy Yağ Oranı, **WHtR (Bel/Boy Oranı)**, Normalize **FFMI**, Katch-McArdle TDEE, Makro ve Günlük Su İhtiyacı
-  2. **1RM & RIR Yük Tablosu** (Epley + Brzycki ortalaması)
-  3. **Göreceli Kuvvet & Resmi DOTS Skoru** (Squat, Bench, Deadlift, OHP)
-  4. **Karvonen (HRR) Nabız Bölgeleri (Zone 1–5)**
-- **11 Kas Grubu Biyomekanik Ansiklopedisi:** S/A Tier egzersizler, aktif yetersizlik çözümleri ve haftalık hacim aralıkları.
-- **Supplement Tier List & Testosteron 7 Faktör Denetimi** + Beslenme, Uyku, Kardiyo ve Sakatlık Rehberleri.
+## Dosyalar
+- `index.html`: görünümler (`#programlar`, `#evde-spor`, `#olustur`, `#gunluk`, `#olcum`, `#biyomekanik`, `#takviyeler`, `#rehberler`, `#kaynaklar`)
+- `data.js`: programlar, ev hareketleri, hareket kalıbı -> kas katkısı (ana kas 1, yardımcı 0,5 set), program oluşturucunun hareket kütüphanesi (`builder.lib`), kategorileri ve şablonları (`builder.templates`)
+- `kaynaklar.src.js`: kurallar, kaslar, takviyeler, rehber, iddia karşılaştırması. Elle düzenlenen dosya bu.
+- `kaynaklar.js`: üretilen dosya. `kaynaklar.src.js` + video altyazı analizinden oluşturulur. Altyazı verisi olmadan içerik düzeltmesi yaptıysan `node tools/regen.js` ile yeniden üret (video listesini korur, tanımsız kaynak anahtarlarını yakalar).
+- `design.md`: renk, yazı ve yerleşim kuralları
+- `manifest.webmanifest`, `sw.js`: telefona kurulum ve çevrimdışı kullanım (yalnızca https'de kaydolur; dosyalar değişince `sw.js` içindeki `SURUM`'u artır)
+- Tarayıcıda saklananlar (`localStorage`): oluşturucu programı, kayıtlı programlar, antrenman günlüğü, deload tarihi. Günlükteki "Yedek indir" hepsini tek dosyada verir.
 
-## Çalıştırma & Yayınlama
+## İçerik nasıl üretildi
+1. Kanalın 820 videosundan bilgi içeren 107'si seçildi, Türkçe altyazıları `yt-dlp` ile indirildi.
+2. Gemini her videodan somut iddiaları saniye ve birebir alıntıyla çıkardı.
+3. Alıntı altyazıda ±60 sn içinde bulunamayan iddia atıldı.
+4. Sitede kullanılan iddialar PubMed'deki yayınlarla elle karşılaştırıldı.
 
-Saf HTML5, CSS3 ve Vanilla ES6+ JavaScript ile geliştirilmiştir; herhangi bir build adımı gerektirmez. `index.html` dosyasını doğrudan yerel bir sunucuda açabilir veya **GitHub Pages** üzerinden tek tıkla yayınlayabilirsiniz.
+Saf HTML, CSS ve JavaScript; derleme adımı yok. Yerelde: `python3 -m http.server` ve tarayıcıda `http://localhost:8000`.
+
+Site genel bilgi verir, tıbbi tavsiye değildir. Ağırsağlam kanalının resmi sitesi değildir.

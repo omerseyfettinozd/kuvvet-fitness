@@ -1,0 +1,13 @@
+{
+  "name": "kuvvet-3d-build",
+  "private": true,
+  "description": "kas3d.src.js -> ../../kas3d.js (three.js görüntüleyici paketi)",
+  "scripts": {
+    "build": "NODE_PATH=./node_modules esbuild ../../kas3d.src.js --bundle --format=esm --minify --target=es2020 --legal-comments=none --outfile=../../kas3d.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.65.1",
+    "three": "0.187.0"
+  }
+}
